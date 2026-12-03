@@ -1,0 +1,994 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box}body{margin:0}img{max-width:100%}</style>
+<title>Kouzelná cukrárna</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800&display=swap">
+<style>
+/* Layout: one-screen phone app — coin header, small shop-window scene, scrollable tab content, bottom tab bar. Single candy-shop look on purpose. */
+:root{
+  --ink:#4b2342; --ink2:#80577a; --accent:#ff4f9a; --accent2:#ff8cc0; --butter:#ffe27a;
+  --card:#fffafc; --line:#f2c3da; --wood:#d1915f; --wood2:#a8693f;
+  --wall1:#ffd3e7; --wall2:#ffe6f1; --sky:#fff0f7;
+  --good:#37b874; --dim:#eadbe4;
+  --fd:'Fredoka','Trebuchet MS',system-ui,sans-serif;
+  --fb:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:light;
+}
+html,body{height:100%}
+[hidden]{display:none!important}
+body{background:var(--sky);color:var(--ink);font-family:var(--fb);overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#app{height:100%;max-width:600px;margin:0 auto;display:flex;flex-direction:column;position:relative;background:var(--sky)}
+#app.t-mint{--wall1:#c9f1e3;--wall2:#e4faf2;--accent:#1fae84;--accent2:#7fdcbd;--sky:#effcf7;--line:#bfe9da}
+#app.t-lav{--wall1:#e3d3ff;--wall2:#f1e8ff;--accent:#8c52ee;--accent2:#c3a2ff;--sky:#f7f2ff;--line:#ddcdfb}
+#app.t-lemon{--wall1:#ffeaa0;--wall2:#fff5cc;--accent:#f07c18;--accent2:#ffc078;--sky:#fffaea;--line:#f6dc9c}
+#app.t-night{--wall1:#2e2a5c;--wall2:#3a3572;--accent:#ff5fae;--accent2:#ffa6d2;--sky:#f4f0ff;--line:#d9cff5}
+
+/* Header */
+.top{display:flex;align-items:center;gap:10px;padding-block:8px;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px));background:var(--card);border-bottom:2px solid var(--line);z-index:3}
+.money{flex:1;min-width:0}
+.money b{display:block;font-family:var(--fd);font-weight:700;font-size:clamp(22px,6.5vw,30px);line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.money small{font-size:13px;color:var(--ink2);font-weight:800;font-variant-numeric:tabular-nums}
+.ibtn{width:38px;height:38px;border-radius:50%;background:#fff;border:2px solid var(--line);font-size:17px;display:grid;place-items:center;flex:none}
+.starp{font-family:var(--fd);font-weight:600;font-size:15px;background:#fff;border:2px solid var(--line);border-radius:999px;padding:5px 10px;white-space:nowrap}
+
+/* Scene */
+.scene{flex:none;height:150px;position:relative;overflow:hidden;background:repeating-linear-gradient(90deg,var(--wall1) 0 26px,var(--wall2) 26px 52px)}
+.awning{height:22px;position:relative;background:repeating-linear-gradient(90deg,var(--accent) 0 30px,#fff 30px 60px);z-index:2}
+.awning::after{content:"";position:absolute;left:0;right:0;top:100%;height:12px;background:radial-gradient(circle at 15px 0,var(--accent) 14px,transparent 15px) 0 0/60px 12px repeat-x,radial-gradient(circle at 45px 0,#fff 14px,transparent 15px) 0 0/60px 12px repeat-x}
+.sign{position:absolute;left:50%;top:34px;transform:translateX(-50%) rotate(-1.5deg);font-family:var(--fd);font-weight:700;font-size:clamp(15px,4.4vw,19px);background:#fff;color:var(--accent);padding:4px 14px;border-radius:12px;border:3px solid var(--accent);box-shadow:0 3px 0 var(--accent);max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;z-index:2}
+.shelf{position:absolute;left:12px;right:12px;top:76px;display:flex;justify-content:space-between;padding:0 6px;border-bottom:5px solid var(--wood);font-size:20px;line-height:1.1;height:26px}
+.shelf span{animation:bob 3s ease-in-out infinite}.shelf span:nth-child(2n){animation-delay:-1.5s}
+.counter{position:absolute;left:0;right:0;bottom:0;height:32px;background:linear-gradient(var(--wood) 0 8px,var(--wood2) 8px 10px,#e3a979 10px);z-index:2}
+.staff{position:absolute;left:14px;bottom:24px;display:flex;gap:2px;font-size:26px;z-index:1}
+.staff span{animation:work 1.2s ease-in-out infinite}
+.staff span:nth-child(2n){animation-delay:-.6s}
+.vip{position:absolute;right:12px;bottom:20px;z-index:3;display:flex;align-items:flex-end;gap:4px;animation:walkin .5s ease-out both}
+.vip .animal{font-size:44px;line-height:1}
+.vip .bub{background:#fff;border:3px solid var(--butter);border-radius:14px;padding:4px 8px;font-family:var(--fd);font-weight:600;font-size:13px;margin-bottom:26px;box-shadow:0 3px 0 rgba(0,0,0,.06);animation:pulse 1s ease-in-out infinite;text-align:center;line-height:1.2}
+.vip .bub i{display:block;height:4px;border-radius:4px;background:var(--butter);margin-top:3px;font-style:normal}
+
+/* Tab body */
+.body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-block:12px 16px;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));display:grid;gap:10px;align-content:start}
+.bar{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.bar h2{margin:0;font-family:var(--fd);font-weight:600;font-size:19px}
+.seg{display:flex;background:#fff;border:2px solid var(--line);border-radius:999px;padding:2px}
+.seg button{font-weight:800;font-size:12px;padding:5px 10px;border-radius:999px}
+.seg button.on{background:var(--accent);color:#fff}
+.note{margin:0;color:var(--ink2);font-size:13px;line-height:1.4}
+
+.st{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;background:#fff;border:2px solid var(--line);border-radius:20px;padding:8px;position:relative}
+.st.lock{background:transparent;border-style:dashed}
+.st.lock .sic,.st.lock .smid{opacity:.45}
+.sic{width:64px;height:64px;border-radius:18px;background:var(--wall2);border:2px solid var(--line);font-size:34px;display:grid;place-items:center;position:relative;transition:transform .08s}
+.sic:active{transform:scale(.92)}
+.sic.idle{animation:nudge 1.6s ease-in-out infinite;border-color:var(--accent)}
+.cnt{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-family:var(--fd);font-weight:600;font-size:12px;padding:0 7px;border-radius:999px;font-variant-numeric:tabular-nums}
+.mg{position:absolute;top:-8px;right:-8px;font-size:18px;background:#fff;border-radius:50%;width:26px;height:26px;display:grid;place-items:center;border:2px solid var(--line)}
+.sname{font-weight:800;font-size:14px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sname small{display:block;font-weight:600;color:var(--ink2);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbar{position:relative;height:22px;border-radius:999px;background:var(--dim);overflow:hidden;margin-top:5px}
+.sbar i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:999px}
+.sbar.fast i{width:100%!important;background:repeating-linear-gradient(-45deg,var(--accent) 0 8px,var(--accent2) 8px 16px);background-size:22px 22px;animation:stripes .5s linear infinite}
+.sbar span{position:relative;display:flex;height:100%;align-items:center;justify-content:center;font-family:var(--fd);font-weight:600;font-size:13px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.stime{font-size:11px;color:var(--ink2);font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbuy{min-width:86px;border-radius:16px;background:var(--accent);color:#fff;padding:7px 8px;display:grid;gap:1px;text-align:center;box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.sbuy b{font-size:12px;font-weight:800;opacity:.9}
+.sbuy span{font-family:var(--fd);font-weight:600;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sbuy:disabled,.buy:disabled{background:var(--dim);color:#a68a9f;box-shadow:none;cursor:not-allowed}
+.earn{position:absolute;left:40px;top:4px;font-family:var(--fd);font-weight:700;color:var(--good);font-size:16px;pointer-events:none;animation:floatup 1s ease-out forwards;text-shadow:0 2px 0 #fff;white-space:nowrap;z-index:2}
+
+.item{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--line);border-radius:18px;padding:8px 10px}
+.item .ic{font-size:28px;width:38px;text-align:center;flex:none}
+.item .tx{flex:1;min-width:0}
+.item .tx b{display:block;font-size:14px}
+.item .tx small{color:var(--ink2);font-size:12px;line-height:1.3;display:block}
+.buy{flex:none;font-weight:800;font-size:13px;padding:8px 10px;border-radius:12px;background:var(--accent);color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums}
+.buy.own{background:#fff;color:var(--accent);border:2px solid var(--accent)}
+.sw{width:44px;height:24px;border-radius:999px;background:var(--dim);position:relative;flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sw.on{background:var(--good)}.sw.on::after{transform:translateX(20px)}
+.h3{margin:6px 2px 0;font-family:var(--fd);font-weight:600;font-size:16px}
+.card{background:#fff;border:2px solid var(--line);border-radius:20px;padding:14px;display:grid;gap:10px;text-align:center}
+.bigstar{font-family:var(--fd);font-weight:700;font-size:38px;color:var(--accent)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:#fff;border:2px solid var(--line);border-radius:14px;padding:8px;text-align:center}
+.stat b{display:block;font-family:var(--fd);font-size:18px;font-variant-numeric:tabular-nums}
+.stat small{color:var(--ink2);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
+
+/* Tabs */
+.tabs{flex:none;display:grid;grid-template-columns:repeat(6,1fr);background:var(--card);border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.tabs button{display:grid;justify-items:center;gap:1px;padding:7px 0 8px;font-size:10px;min-width:0;font-weight:800;color:var(--ink2);position:relative}
+.tabs button span{font-size:22px;line-height:1.1}
+.tabs button.on{color:var(--accent)}
+.tabs button.on::before{content:"";position:absolute;top:0;left:25%;right:25%;height:3px;border-radius:0 0 3px 3px;background:var(--accent)}
+.tabs button .dot{position:absolute;top:5px;right:calc(50% - 20px);width:9px;height:9px;border-radius:50%;background:var(--accent);border:2px solid var(--card)}
+
+/* Overlay */
+.ov{position:absolute;inset:0;z-index:10;display:grid;place-items:center;background:rgba(75,35,66,.35);backdrop-filter:blur(3px);padding:16px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px));overflow:auto}
+.panel{width:100%;max-width:420px;background:var(--card);border-radius:26px;padding:22px 20px;box-shadow:0 10px 0 rgba(75,35,66,.12),0 20px 40px rgba(75,35,66,.2);text-align:center;display:grid;gap:12px;animation:pop2 .35s ease-out}
+.panel h1{margin:0;font-family:var(--fd);font-weight:700;font-size:clamp(30px,9vw,40px);line-height:1;color:var(--accent);text-wrap:balance}
+.panel h2{margin:0;font-family:var(--fd);font-weight:700;font-size:26px;color:var(--accent)}
+.panel p{margin:0;color:var(--ink2);line-height:1.45}
+.hero{font-size:50px;line-height:1;letter-spacing:4px}
+.big{font-family:var(--fd);font-weight:700;font-size:19px;padding:13px 18px;border-radius:18px;background:var(--accent);color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.18)}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.big:disabled{background:var(--dim);color:#a68a9f;box-shadow:none}
+.field{display:grid;gap:6px;text-align:left}
+.field label{font-weight:800;font-size:13px;color:var(--ink2)}
+.field input{font:inherit;font-size:17px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:#fff;color:var(--ink);user-select:text}
+.how{display:grid;gap:6px;text-align:left;margin:0;padding:0;list-style:none}
+.how li{display:flex;gap:10px;align-items:center;background:#fff;border-radius:14px;padding:8px 10px;font-size:14px}
+.how li span{font-size:22px;flex:none}
+.toast{position:absolute;left:50%;top:26px;transform:translateX(-50%);font-family:var(--fd);font-weight:700;font-size:16px;color:#fff;background:var(--accent);padding:7px 16px;border-radius:999px;box-shadow:0 4px 0 rgba(0,0,0,.12);z-index:8;pointer-events:none;animation:pop 2s ease-out forwards;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
+
+/* Baker, shoppers, golden treats */
+.baker{position:absolute;left:50%;bottom:20px;width:58px;height:70px;transform:translateX(-50%);z-index:1}
+.baker svg,.kava svg,.avatar-big svg{width:100%;height:100%;display:block}
+.shopper{position:absolute;bottom:2px;left:-50px;font-size:30px;line-height:1;z-index:3;animation:shop 5s ease-in-out forwards}
+.shopper b{position:absolute;top:-16px;left:50%;font-family:var(--fd);font-size:13px;color:var(--good);opacity:0;animation:coinpop 5s forwards;white-space:nowrap;text-shadow:0 1px 0 #fff}
+.golden{position:absolute;z-index:8;font-size:40px;line-height:1;animation:gfloat 1.6s ease-in-out infinite;filter:drop-shadow(0 0 6px #ffd23f) drop-shadow(0 0 14px #fff6a8)}
+.golden::after{content:"✨";position:absolute;right:-10px;top:-10px;font-size:20px;animation:pulse .8s infinite}
+.frenzy{font-family:var(--fd);font-weight:700;font-size:13px;background:linear-gradient(90deg,#ffd76e,#ff8cc0);color:#4b2342;border-radius:999px;padding:4px 9px;white-space:nowrap;animation:pulse 1s infinite}
+.quest{display:grid;gap:6px;background:#fff;border:2px solid var(--line);border-radius:18px;padding:10px 12px}
+.quest .qt{display:flex;align-items:center;gap:10px}
+.quest .qt b{flex:1;min-width:0;font-size:14px}
+.quest.done{border-color:var(--good);background:#f0fbf5}
+.qbar{height:10px;border-radius:9px;background:var(--dim);overflow:hidden}.qbar i{display:block;height:100%;background:var(--good);border-radius:9px}
+.badges{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.badge{background:#fff;border:2px solid var(--line);border-radius:16px;padding:8px 4px;text-align:center;font-size:10px;font-weight:800;color:var(--ink2);display:grid;gap:2px;justify-items:center;line-height:1.2}
+.badge span{font-size:28px;line-height:1.1}
+.badge.off{background:transparent;border-style:dashed}.badge.off span{filter:grayscale(1);opacity:.3}
+.avatar-big{width:150px;height:180px;justify-self:center;background:radial-gradient(circle at 50% 62%,var(--wall1) 0 55%,transparent 56%)}
+.looks{display:flex;flex-wrap:wrap;gap:8px 8px;padding-bottom:6px}
+.lk{min-width:44px;height:44px;border-radius:14px;background:#fff;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:800;padding:0 8px;position:relative}
+.lk.on{border-color:var(--accent);box-shadow:0 3px 0 var(--accent)}
+.lk .dotc{width:24px;height:24px;border-radius:50%;border:2px solid rgba(0,0,0,.12)}
+.lk small{position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);background:var(--accent);color:#fff;border-radius:6px;padding:0 4px;font-size:9px;white-space:nowrap}
+.lk:disabled small{background:#bba6b5}
+.kava{width:36px;height:43px;flex:none}
+.days{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.days span{width:34px;height:34px;border-radius:10px;background:var(--dim);display:grid;place-items:center;font-size:16px}
+.days span.on{background:var(--accent2)}
+@keyframes shop{0%{left:-50px}40%,60%{left:calc(50% - 90px + var(--x,0px))}100%{left:-50px}}
+@keyframes coinpop{0%,42%{opacity:0;transform:translate(-50%,0)}50%{opacity:1}64%{opacity:0;transform:translate(-50%,-20px)}100%{opacity:0}}
+@keyframes gfloat{50%{transform:translateY(-12px) rotate(10deg)}}
+
+/* Accounts */
+.authf{display:grid;gap:10px}
+.chk{display:flex;gap:8px;align-items:center;font-weight:800;font-size:13px;color:var(--ink2)}
+.chk input{width:18px;height:18px;accent-color:var(--accent)}
+.aerr{margin:0;color:#d6304f!important;font-weight:800;min-height:1.2em;font-size:13px}
+.accs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.acc{display:flex;align-items:center;gap:6px;background:#fff;border:2px solid var(--line);border-radius:999px;padding:2px 12px 2px 4px;font-weight:800;font-size:13px}
+.acc span{width:28px;height:34px;display:block}.acc span svg{width:100%;height:100%}
+.pwrow{position:relative}.pwrow input{width:100%;box-sizing:border-box;padding-right:48px}
+.pwrow button{position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:18px;padding:6px}
+
+/* Kitchen */
+.kitchen{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;background:repeating-conic-gradient(var(--wall2) 0 25%,#fff 0 50%) 0 0/44px 44px}
+.khead{display:flex;align-items:center;gap:10px;padding-block:10px;padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));background:var(--card);border-bottom:2px solid var(--line)}
+.khead .kt{flex:1;min-width:0}
+.khead .kt b{display:block;font-family:var(--fd);font-weight:600;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kdots{display:flex;gap:5px;margin-top:3px}
+.kdots i{height:6px;flex:1;max-width:44px;border-radius:6px;background:var(--dim)}
+.kdots i.on{background:var(--accent)}
+.kbody{flex:1;min-height:0;overflow-y:auto;display:grid;align-content:center;justify-items:center;gap:14px;padding-block:14px 20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));text-align:center}
+.kbody h3{margin:0;font-family:var(--fd);font-weight:600;font-size:20px}
+.ksub{margin:0;color:var(--ink2);font-size:14px;font-weight:700;max-width:34ch}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.chip{background:#fff;border:2px solid var(--line);border-radius:999px;padding:4px 10px;font-weight:800;font-size:13px;font-variant-numeric:tabular-nums}
+.chip.ok{border-color:var(--good);background:#e8f8ef}
+.bowl{width:min(58vw,210px);aspect-ratio:1;border-radius:50%;position:relative;touch-action:none;background:radial-gradient(circle at 50% 45%,#fff 0 54%,#ecdcf3 55% 61%,#cfb6dd 62% 70%,transparent 71%);display:grid;place-items:center}
+.bowl .batter{position:absolute;inset:22%;border-radius:50%;background:conic-gradient(from 0deg,#f7dfae,#f3cf98,#fbe8c4,#f3cf98,#f7dfae);opacity:0;transition:opacity .3s}
+.bowl .in{position:absolute;font-size:26px;transition:transform .3s}
+.bowl .spoon{position:absolute;font-size:44px;pointer-events:none;transform:translate(-50%,-60%);left:50%;top:50%}
+.ring{width:100%;max-width:300px;height:14px;border-radius:999px;background:var(--dim);overflow:hidden}
+.ring i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:999px}
+.ingr{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;width:100%;max-width:420px}
+.ing{background:#fff;border:2px solid var(--line);border-radius:16px;padding:6px 2px;display:grid;justify-items:center;gap:1px;font-size:11px;font-weight:800;color:var(--ink2);min-width:0}
+.ing span{font-size:28px;line-height:1.15}
+.ing:active{transform:scale(.92)}
+.oven{width:min(70vw,250px);aspect-ratio:1.15;border-radius:24px;background:#eadbe8;border:6px solid #bfa7bd;position:relative;display:grid;place-items:center;padding-top:22px}
+.oven::before{content:"● ● ●";position:absolute;top:4px;left:0;right:0;color:#9b829a;font-size:12px;letter-spacing:10px}
+.oven .win{width:78%;height:72%;border-radius:16px;background:radial-gradient(circle,#ffd77a,#ff8f3d);display:grid;place-items:center;font-size:64px;box-shadow:inset 0 0 0 4px #9e869c;animation:glow 1s ease-in-out infinite}
+.oven.cold .win{background:radial-gradient(circle,#e6f6ff,#8fd0ff);animation:none}
+.meter{width:100%;max-width:330px;height:28px;border-radius:999px;position:relative;border:3px solid #fff;box-shadow:0 0 0 2px var(--line);background:linear-gradient(90deg,#f6e6c6 0 65%,#7fdc9f 65% 86%,#f4b56c 86% 96%,#6b4a3a 96%)}
+.meter.cold{background:linear-gradient(90deg,#e6f1ff 0 65%,#7fdc9f 65% 86%,#9fd6ff 86% 96%,#5a7bd8 96%)}
+.needle{position:absolute;top:-8px;bottom:-8px;width:7px;margin-left:-3px;border-radius:4px;background:var(--ink);left:0;box-shadow:0 0 0 2px #fff}
+.mlab{display:flex;justify-content:space-between;width:100%;max-width:330px;font-size:11px;font-weight:800;color:var(--ink2)}
+.stage{position:relative;width:180px;height:170px;display:grid;place-items:end center}
+.stage .base{font-size:112px;line-height:1}
+.blob{position:absolute;left:50%;top:26px;width:124px;height:54px;transform:translateX(-50%) scale(0);border-radius:64px 64px 26px 26px;background:var(--fc,#fff);box-shadow:inset 0 -7px 0 rgba(0,0,0,.1),inset 10px 8px 0 rgba(255,255,255,.35);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.blob.on{transform:translateX(-50%) scale(1)}
+.blob::after{content:"";position:absolute;left:10px;right:10px;bottom:-10px;height:16px;background:radial-gradient(circle at 10px 0,var(--fc,#fff) 8px,transparent 9px) 0 0/34px 16px repeat-x}
+.ktop{position:absolute;left:50%;top:-4px;transform:translateX(-50%) scale(0);font-size:46px;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.ktop.on{transform:translateX(-50%) scale(1)}
+.order{background:#fff;border:3px dashed var(--accent2);border-radius:18px;padding:8px 14px;font-weight:800;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;font-size:14px}
+.order .swc{width:22px;height:22px;border-radius:50%;border:2px solid rgba(0,0,0,.12);display:inline-block}
+.frow{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.fbtn{width:48px;height:48px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px var(--line),0 3px 0 rgba(0,0,0,.08)}
+.tbtn{width:46px;height:46px;border-radius:16px;background:#fff;border:2px solid var(--line);font-size:28px}
+.fbtn:disabled,.tbtn:disabled{opacity:.35}
+.shake{animation:kshake .4s}
+.kstars{font-size:48px;letter-spacing:6px}
+.kstars .off{filter:grayscale(1);opacity:.3}
+.ktime{flex:none;font-family:var(--fd);font-weight:700;font-size:16px;background:#fff;border:2px solid var(--line);border-radius:999px;padding:4px 10px;font-variant-numeric:tabular-nums}
+.ktime.low{color:#fff;background:#ff5a6e;border-color:#ff5a6e;animation:pulse .6s infinite}
+.ing:disabled{opacity:.4}
+.order b{white-space:nowrap}
+.kbtns{display:grid;gap:10px;width:100%;max-width:320px}
+@keyframes glow{50%{filter:brightness(1.12)}}
+@keyframes kshake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+@keyframes walkin{from{transform:translateX(60px);opacity:0}to{transform:none;opacity:1}}
+@keyframes bob{50%{transform:translateY(-3px)}}
+@keyframes work{50%{transform:translateY(-4px) rotate(-5deg)}}
+@keyframes pulse{50%{transform:scale(1.06)}}
+@keyframes nudge{0%,100%{transform:none}50%{transform:scale(1.06)}}
+@keyframes stripes{to{background-position:22px 0}}
+@keyframes floatup{from{transform:translateY(0);opacity:1}to{transform:translateY(-34px);opacity:0}}
+@keyframes pop{0%{transform:translateX(-50%) scale(.5);opacity:0}10%{transform:translateX(-50%) scale(1.08);opacity:1}18%{transform:translateX(-50%) scale(1)}85%{opacity:1}100%{opacity:0}}
+@keyframes pop2{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
+@media (max-height:620px){.scene{height:118px}.shelf{display:none}}
+</style>
+
+<div id="app">
+  <header class="top">
+    <div class="money"><b id="coins">0 🪙</b><small id="rate">Ťukni na cupcake a začni péct</small></div>
+    <div class="frenzy" id="frenzy" hidden></div>
+    <div class="starp" id="starp" title="Kouzelné hvězdičky">✨ 0</div>
+    <button class="ibtn" id="bMusic" aria-label="Hudba">🎵</button>
+    <button class="ibtn" id="bSound" aria-label="Zvuky">🔊</button>
+    <button class="ibtn" id="bPause" aria-label="Pauza">⏸️</button>
+  </header>
+
+  <section class="scene">
+    <div class="awning"></div>
+    <div class="sign" id="sign">Cukrárna U Jahůdky</div>
+    <div class="shelf" id="shelf"></div>
+    <div class="staff" id="staff"></div>
+    <div class="baker" id="baker"></div>
+    <div id="vipSpot"></div>
+    <div class="counter"></div>
+    <div id="shoppers"></div>
+  </section>
+
+  <main class="body" id="body"></main>
+
+  <nav class="tabs" id="tabs">
+    <button data-tab="bake" class="on"><span>🧁</span>Pečení</button>
+    <button data-tab="auto"><span>🐰</span>Pomocnice</button>
+    <button data-tab="upg"><span>⬆️</span>Vylepšení</button>
+    <button data-tab="quest"><span>📜</span>Úkoly</button>
+    <button data-tab="star"><span>✨</span>Hvězdy</button>
+    <button data-tab="style"><span>👗</span>Styl</button>
+  </nav>
+
+  <div class="kitchen" id="kitchen" hidden></div>
+  <div class="ov" id="ov" hidden></div>
+</div>
+<canvas id="fx"></canvas>
+
+<script>
+const $=s=>document.querySelector(s);
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- Data ---------- */
+const ST=[
+  {ic:'🧁',n:'Cupcaky',base:5,g:1.1,t:1.2,r:1.5,rec:{flour:2,egg:1,sugar:1,butter:1}},
+  {ic:'🍩',n:'Donuty',base:75,g:1.17,t:3,r:40,rec:{flour:2,milk:1,egg:1,sugar:1}},
+  {ic:'🍪',n:'Sušenky s polevou',base:900,g:1.16,t:6,r:400,rec:{flour:1,butter:2,sugar:1,choco:2,nuts:1}},
+  {ic:'🍰',n:'Dortíky',base:11000,g:1.15,t:12,r:3500,rec:{flour:2,egg:2,milk:1,sugar:1,straw:1}},
+  {ic:'🍨',n:'Zmrzlinové poháry',base:1.4e5,g:1.14,t:25,r:4e4,rec:{milk:2,sugar:1,straw:2,banana:1,honey:1},cold:true},
+  {ic:'🎂',n:'Slavnostní dorty',base:1.8e6,g:1.13,t:60,r:4.8e5,rec:{flour:3,egg:2,butter:1,sugar:2,lemon:1,coco:1}},
+  {ic:'🦄',n:'Jednorožčí duhový dort',base:2.5e7,g:1.12,t:150,r:6e6,rec:{flour:2,egg:2,sugar:2,milk:1,magic:2,straw:1}},
+];
+const ING={flour:['🌾','Mouka'],egg:['🥚','Vejce'],milk:['🥛','Mléko'],butter:['🧈','Máslo'],sugar:['🍬','Cukr'],choco:['🍫','Čokoláda'],straw:['🍓','Jahody'],honey:['🍯','Med'],lemon:['🍋','Citron'],magic:['✨','Kouzlo'],salt:['🧂','Sůl'],nuts:['🥜','Oříšky'],banana:['🍌','Banán'],coco:['🥥','Kokos'],apple:['🍎','Jablko']};
+const FROST=[{n:'jahodová',c:'#ff9ccb'},{n:'vanilková',c:'#fff0b8'},{n:'čokoládová',c:'#8b5a43'},{n:'mátová',c:'#9fe8cf'},{n:'borůvková',c:'#a9b6ff'},{n:'levandulová',c:'#d6b4ff'}];
+const TOPS=[['🍓','jahůdka'],['🍒','třešnička'],['⭐','hvězdička'],['💖','srdíčko'],['🦋','motýlek'],['🌸','kytička']];
+const HELP=[['🐰','Ema'],['🐱','Mia'],['🐼','Bára'],['🦊','Nela'],['🐨','Sofie'],['🐹','Lili'],['🐻','Klárka']];
+const MS=[10,25,50,100,150,200,300,400,500];
+const SPEED_MS=[25,50,100];
+const UPG=[];
+ST.forEach((s,i)=>[[300,'Lepší recept'],[3e4,'Tajná přísada'],[3e6,'Kouzelná formička']].forEach(([m,n],k)=>UPG.push({id:`s${i}_${k}`,ic:s.ic,n,t:`${s.n} vydělávají 3× víc`,cost:s.base*m,st:i,mult:3})));
+[[2.5e4,'Zlaté lžičky'],[2.5e6,'Duhové zástěrky'],[2.5e8,'Kouzelný šlehač'],[2.5e10,'Hvězdná trouba']].forEach(([c,n],k)=>UPG.push({id:`g${k}`,ic:'✨',n,t:'Všechno vydělává 3× víc',cost:c,st:-1,mult:3}));
+[[1.5e5,'Rychlé trouby'],[1.5e9,'Turbo mixéry']].forEach(([c,n],k)=>UPG.push({id:`sp${k}`,ic:'⚡',n,t:'Všechno se peče 2× rychleji',cost:c,speed:2}));
+UPG.sort((a,b)=>a.cost-b.cost);
+const AUTO=[
+  {id:'mixer',ic:'🌀',n:'Kuchyňský robot',t:'V kuchyni zamíchá těsto sám.',cost:5000},
+  {id:'timer',ic:'⏲️',n:'Chytrá trouba',t:'Sama vyndá zákusek přesně včas, vždycky dokonale upečený.',cost:2e5},
+  {id:'seller',ic:'🐶',n:'Prodavačka Rozárka',t:'Sama obslouží každou VIP návštěvu.',cost:2e5},
+  {id:'buyer',ic:'🤖',n:'Chytrá pokladna',t:'Sama kupuje další plechy, když na ně máš.',cost:2e6,toggle:true},
+  {id:'owl',ic:'🦉',n:'Účetní sovička',t:'Sama kupuje vylepšení, když na ně máš.',cost:2e7,toggle:true},
+];
+const THEMES=[{id:'pink',ic:'🩷',n:'Růžové tapety',cost:0},{id:'mint',ic:'🍃',n:'Mátové tapety',cost:2000},{id:'lav',ic:'💜',n:'Levandulové tapety',cost:2000},{id:'lemon',ic:'🍋',n:'Citronové tapety',cost:2e4},{id:'night',ic:'🌙',n:'Hvězdná noc',cost:2e6}];
+const DECOS=[{id:'d1',ic:'🌷',n:'Tulipány',cost:300},{id:'d2',ic:'🪴',n:'Kytka v květináči',cost:1500},{id:'d3',ic:'🎀',n:'Mašle',cost:8000},{id:'d4',ic:'🧸',n:'Medvídek',cost:5e4},{id:'d5',ic:'🐈',n:'Kočička',cost:4e5},{id:'d6',ic:'🌈',n:'Duha',cost:5e6},{id:'d7',ic:'🏆',n:'Pohár mistryně',cost:1e8},{id:'d8',ic:'👑',n:'Korunka',cost:1e10}];
+const VIPS=['🦄','🦚','🦩','🐉','🧚','👸'];
+const SHOPPERS=['🐰','🦊','🐱','🐼','🐻','🐨','🐹','🐸','🐷','🐶','🐭','🐧','🦔','🐿️','🐥'];
+const pick=a=>a[Math.random()*a.length|0];
+const DIFF=[
+  {n:'Normální',ic:'🙂',time:1,show:1,zone:1,oven:1,tops:0,spoil:3,peek:4,cost:1,rew:1,ordered:false,d:'Klidné pečení pro začátečnice.'},
+  {n:'Těžká',ic:'😤',time:.78,show:.7,zone:.7,oven:.82,tops:1,spoil:2,peek:6,cost:1.6,rew:1.5,ordered:false,d:'Méně času, užší zelené pole, ozdoba navíc a dražší obchod. Těsto se pokazí už po 2 chybách. Odměny ×1,5.'},
+  {n:'Nemožná',ic:'🔥',time:.62,show:.5,zone:.5,oven:.68,tops:1,spoil:1,peek:8,cost:2.5,rew:2.5,ordered:true,d:'Suroviny musí jít do mísy v přesném pořadí a jediná chyba zkazí těsto. Mini zelené pole, všechno 2,5× dražší. Odměny ×2,5.'},
+];
+const DF=()=>DIFF[S.diff??1];
+const price=x=>x*DF().cost;
+const LOOK={
+  style:{n:'Účes',items:[{v:'pig',l:'Culíky',cost:0},{v:'long',l:'Dlouhé',cost:0},{v:'bun',l:'Drdol',cost:0},{v:'short',l:'Mikádo',cost:0},{v:'pony',l:'Cop',cost:300}]},
+  hair:{n:'Barva vlasů',items:[['#5a3a2a',0],['#2b1d1a',0],['#f0c36a',0],['#d9733b',0],['#ff8cc0',800],['#a688ff',800],['#5fd0bd',800],['#8ad1ff',3000]].map(([v,cost])=>({v,cost}))},
+  skin:{n:'Pleť',items:['#ffe3cf','#f6c9a4','#dba27c','#a86f4c','#714329'].map(v=>({v,cost:0}))},
+  apron:{n:'Zástěra',items:[['#ff8cc0',0],['#ffd36b',0],['#8fd8ff',150],['#b79bff',150],['#7fdcb0',150],['#ff6f6f',150],['#ffffff',150]].map(([v,cost])=>({v,cost}))},
+  hat:{n:'Doplněk',items:[{v:'chef',l:'Čepice',cost:0},{v:'none',l:'Nic',cost:0},{v:'bow',l:'Mašle',cost:250},{v:'ears',l:'Kočičí ouška',cost:2000},{v:'flowers',l:'Věneček',cost:15000},{v:'crown',l:'Korunka',cost:2e5},{v:'horn',l:'Jednorožčí roh',cost:5e6}]},
+};
+const QT=[
+  {k:'bake',ic:'🥣',ns:[3,5,8],t:q=>`Upeč v kuchyni ${q.n} zákusků`,get:()=>S.baked||0},
+  {k:'perfect',ic:'⭐',ns:[1,2,4],t:q=>`Upeč ${q.n}× dokonale na 3 hvězdičky`,get:()=>S.perfect||0},
+  {k:'buy',ic:'🛒',ns:[5,15,30],t:q=>`Kup ${q.n} plechů`,get:()=>S.bought||0},
+  {k:'vip',ic:'🦄',ns:[1,2],t:q=>`Obsluž ${q.n}× VIP návštěvu`,get:()=>S.vipServed||0},
+  {k:'gold',ic:'✨',ns:[1,2],t:q=>`Chyť ${q.n}× kouzelný zákusek`,get:()=>S.golden||0},
+  {k:'type',ic:'🍰',ns:[2,3],t:q=>`Upeč v kuchyni ${q.n}× ${ST[q.p].ic} ${ST[q.p].n}`,get:q=>(S.bakedBy||{})[q.p]||0},
+];
+const BADGES=[
+  ['🧁','První zákusek',()=>S.baked>=1],['👩‍🍳','Pilná cukrářka',()=>S.baked>=25],['🏅','Mistryně kuchyně',()=>S.baked>=100],['⭐','Dokonalost',()=>S.perfect>=10],
+  ['🐰','První pomocnice',()=>S.st.some(x=>x.mgr)],['🐾','Celý tým',()=>S.st.every(x=>x.mgr)],['🏪','Všechny pekárny',()=>S.st.every(x=>x.n>0)],['🤖','Plná automatizace',()=>AUTO.every(a=>S.auto[a.id])],
+  ['💰','Milionářka',()=>S.allTime>=1e6],['💎','Miliardářka',()=>S.allTime>=1e9],['✨','Nová cukrárna',()=>S.stars>0],['🦄','VIP hvězda',()=>S.vipServed>=10],
+  ['🌟','Lovkyně kouzel',()=>S.golden>=5],['👗','Módní ikona',()=>S.lookChanged],['📜','Plnitelka úkolů',()=>S.questsDone>=10],['🎁','Věrná cukrářka',()=>S.streak>=3],
+];
+const SPR=['#ff5fa2','#4fc3ff','#ffcf33','#6fdc85','#b48cff'];
+
+/* ---------- Save ---------- */
+const KEY='kouzelna-cukrarna-idle-v1';
+function fresh(){return{coins:0,allTime:0,run:0,stars:0,st:ST.map((_,i)=>({n:i?0:1,p:0,run:false,mgr:false})),upg:[],auto:{},tog:{buyer:true,owl:true},themes:['pink'],theme:'pink',decos:[],name:'',sound:true,last:Date.now(),clicks:0,vipServed:0,played:0,started:false,
+  look:{style:'pig',hair:'#5a3a2a',skin:'#ffe3cf',apron:'#ff8cc0',hat:'chef'},lookOwned:[],lookChanged:false,quests:[],questsDone:0,badges:[],bought:0,golden:0,bakedBy:{},baked:0,perfect:0,lastDay:'',streak:0,music:false,diff:1}}
+let SAVE_KEY=null;
+function loadSave(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(!s)return fresh();const f=fresh();return{...f,...s,st:f.st.map((d,i)=>({...d,...(s.st&&s.st[i])})),tog:{...f.tog,...s.tog},look:{...f.look,...s.look}}}catch(e){return fresh()}}
+let S=fresh();
+function persist(){if(!SAVE_KEY)return;S.last=Date.now();try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}}
+let owned=new Set(S.upg);
+
+/* ---------- Audio ---------- */
+let AC=null;
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+function tone(f,d=.12,type='sine',v=.1,delay=0){if(!S.sound)return;const a=ac();if(!a)return;const t=a.currentTime+delay;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.03)}
+let lastCoinSfx=0;
+const sfx={
+  pop:()=>tone(700+Math.random()*120,.07,'triangle',.08),
+  coin:()=>{const n=performance.now();if(n-lastCoinSfx<90)return;lastCoinSfx=n;tone(1046,.07,'square',.035);tone(1568,.12,'square',.035,.05)},
+  buy:()=>[659,880,1175].forEach((f,i)=>tone(f,.14,'triangle',.08,i*.05)),
+  yay:()=>[784,988,1175,1568].forEach((f,i)=>tone(f,.2,'triangle',.09,i*.07)),
+  no:()=>{tone(260,.16,'square',.04);tone(200,.22,'square',.04,.1)},
+  bell:()=>{tone(1318,.5,'sine',.07);tone(1976,.6,'sine',.035,.04)},
+  fan:()=>[523,659,784,1046,784,1046,1318].forEach((f,i)=>tone(f,.22,'triangle',.08,i*.11)),
+};
+
+/* ---------- Numbers ---------- */
+const UNITS=['',' tis.',' mil.',' mld.',' bil.',' bld.',' tril.',' trld.',' kvadril.',' kvadrld.'];
+function fmt(n){
+  if(!isFinite(n))return'∞';
+  if(n<1000)return n<10&&n%1?n.toLocaleString('cs-CZ',{maximumFractionDigits:1}):Math.floor(n).toLocaleString('cs-CZ');
+  let u=0;while(n>=1000&&u<UNITS.length-1){n/=1000;u++}
+  if(n>=1000)return n.toExponential(2).replace('.',',');
+  return n.toLocaleString('cs-CZ',{maximumFractionDigits:n<10?2:n<100?1:0})+UNITS[u];
+}
+function fmtT(s){if(s<1)return s.toFixed(2).replace('.',',')+' s';if(s<60)return(Math.round(s*10)/10).toString().replace('.',',')+' s';const m=Math.floor(s/60);return`${m} min ${Math.round(s%60)} s`}
+
+/* ---------- Economy ---------- */
+const starMult=()=>1+.05*S.stars;
+let frenzy=0;
+function revMult(i){let m=starMult()*(1+.02*S.badges.length)*(frenzy>0?7:1);for(const ms of MS)if(S.st[i].n>=ms)m*=2;for(const u of UPG)if(owned.has(u.id)&&u.mult&&(u.st===i||u.st===-1))m*=u.mult;return m}
+function cycT(i){let t=ST[i].t;for(const ms of SPEED_MS)if(S.st[i].n>=ms)t/=2;for(const u of UPG)if(owned.has(u.id)&&u.speed)t/=u.speed;return t}
+const cycRev=i=>ST[i].r*S.st[i].n*revMult(i);
+function perSec(onlyAuto=true){let s=0;S.st.forEach((x,i)=>{if(x.n&&(!onlyAuto||x.mgr))s+=cycRev(i)/cycT(i)});return s}
+function costN(i,k){const s=ST[i],o=S.st[i].n;return price(s.base)*Math.pow(s.g,o)*(Math.pow(s.g,k)-1)/(s.g-1)}
+function maxN(i){const s=ST[i],o=S.st[i].n;const c=price(s.base)*Math.pow(s.g,o);return Math.max(0,Math.floor(Math.log(S.coins*(s.g-1)/c+1)/Math.log(s.g)))}
+let buyMode=1;
+function buyQty(i){if(buyMode==='max')return Math.max(1,maxN(i));return buyMode}
+const mgrCost=i=>price(ST[i].base*60);
+const visibleCount=()=>{let k=S.st.findIndex(x=>x.n===0);return k<0?ST.length:k+1};
+function earn(x){S.coins+=x;S.allTime+=x;S.run+=x}
+function nextMs(n){return MS.find(m=>m>n)}
+const potentialStars=()=>Math.floor(Math.sqrt(S.allTime/1e5));
+
+/* ---------- Actions ---------- */
+function bake(i){
+  const s=S.st[i];if(!s||!s.n||K)return;
+  S.clicks++;sfx.pop();openKitchen(i);
+}
+const kitchenReward=(i,stars)=>Math.max(10,cycRev(i)*12/cycT(i))*[0,1,1.6,2.5][stars]*DF().rew;
+function buySt(i,qty){
+  const k=qty||buyQty(i),c=costN(i,k);if(S.coins<c)return false;
+  const wasLocked=S.st[i].n===0;
+  const before=nextMs(S.st[i].n);
+  S.coins-=c;S.st[i].n+=k;S.bought=(S.bought||0)+k;
+  if(wasLocked){toast(`Nová pekárna: ${ST[i].n} ${ST[i].ic}`);confetti(50);sfx.yay()}
+  else if(before&&S.st[i].n>=before){toast(`${ST[i].ic} ${before} kusů! Bonus ×2`);confetti(30);sfx.yay()}
+  else if(!qty)sfx.buy();
+  return true;
+}
+function buyMgr(i){const c=mgrCost(i);if(S.coins<c||S.st[i].mgr||!S.st[i].n)return;S.coins-=c;S.st[i].mgr=true;S.st[i].run=true;toast(`${HELP[i][0]} ${HELP[i][1]} teď peče za tebe!`);sfx.yay();confetti(40);renderStaff()}
+function buyUpg(id,silent){const u=UPG.find(x=>x.id===id);if(!u||owned.has(id)||S.coins<price(u.cost))return false;S.coins-=price(u.cost);owned.add(id);S.upg=[...owned];if(!silent){sfx.yay();toast(`${u.ic} ${u.n}!`)}return true}
+function buyAuto(id){const a=AUTO.find(x=>x.id===id);if(S.auto[id]||S.coins<price(a.cost))return;S.coins-=price(a.cost);S.auto[id]=true;sfx.yay();confetti(50);toast(`${a.ic} ${a.n} je v práci!`)}
+
+/* ---------- VIP visitors ---------- */
+let vip=null,vipTimer=25+Math.random()*20;
+function spawnVip(){
+  const opts=S.st.map((x,i)=>x.n?i:-1).filter(i=>i>=0);if(!opts.length)return;
+  const i=opts[Math.random()*opts.length|0];
+  const bonus=Math.max(30,cycRev(i)*10,perSec(false)*25);
+  vip={i,bonus,t:9,max:9,a:VIPS[Math.random()*VIPS.length|0],auto:S.auto.seller?1.5:-1};
+  $('#vipSpot').innerHTML=`<button class="vip" aria-label="VIP návštěva, ťukni pro bonus"><div class="bub">Chci ${ST[i].ic}!<br>+${fmt(bonus)} 🪙<i id="vipBar"></i></div><div class="animal">${vip.a}</div></button>`;
+  sfx.bell();
+}
+/* ---------- Golden treats, shoppers, badges, quests ---------- */
+let gold=null,goldT=40+Math.random()*40,shopT=2,badgeT=0,lastSig='';
+function spawnGold(){
+  const el=document.createElement('button');el.className='golden';el.textContent=pick(['🧁','🍩','🍰','🍪','🍬']);el.setAttribute('aria-label','Kouzelný zákusek, chyť ho!');
+  el.style.left=(8+Math.random()*72)+'%';el.style.top=(28+Math.random()*45)+'%';
+  el.onclick=catchGold;$('#app').appendChild(el);gold={el,t:5};tone(1568,.15,'sine',.05);tone(2093,.25,'sine',.04,.08);
+}
+function catchGold(){
+  if(!gold)return;ac();gold.el.remove();gold=null;S.golden=(S.golden||0)+1;goldT=60+Math.random()*90;
+  if(Math.random()<.5){frenzy=20;toast('✨ Kouzelná horečka! Všechno ×7 na 20 s');if(tab==='bake')rows.forEach((_,i)=>refreshRow(i))}
+  else{const amt=Math.max(50,perSec(false)*60,kitchenReward(bestSt(),3)*2);earn(amt);toast(`✨ Kouzelný zákusek! +${fmt(amt)} 🪙`)}
+  confetti(90);sfx.fan();
+}
+function spawnShopper(){
+  const box=$('#shoppers');if(!box||box.children.length>=3||!S.st.some(x=>x.n))return;
+  const el=document.createElement('div');el.className='shopper';el.innerHTML=`${pick(SHOPPERS)}<b>+🪙</b>`;
+  el.style.setProperty('--x',(Math.random()*50-10|0)+'px');box.appendChild(el);setTimeout(()=>el.remove(),5100);
+}
+function checkBadges(){
+  BADGES.forEach((b,j)=>{if(!S.badges.includes(j)&&b[2]()){S.badges.push(j);toast(`${b[0]} Nový odznáček: ${b[1]}! +2 %`);confetti(60);sfx.yay();if(tab==='bake')rows.forEach((_,i)=>refreshRow(i))}});
+}
+const bestSt=()=>{let b=0;S.st.forEach((x,i)=>{if(x.n)b=i});return b};
+const qT=q=>QT.find(x=>x.k===q.k);
+const qProg=q=>Math.max(0,Math.min(q.n,qT(q).get(q)-q.base));
+const qReward=()=>Math.max(60,perSec(false)*90,kitchenReward(bestSt(),3)*3);
+function newQuest(){
+  const used=S.quests.map(q=>q.k);const T=pick(QT.filter(x=>!used.includes(x.k)));const q={k:T.k,n:pick(T.ns)};
+  if(T.k==='type')q.p=pick(S.st.map((x,i)=>x.n?i:-1).filter(i=>i>=0));
+  q.base=T.get(q);return q;
+}
+function ensureQuests(){S.quests=(S.quests||[]).filter(q=>qT(q)&&(q.k!=='type'||S.st[q.p].n));while(S.quests.length<3)S.quests.push(newQuest())}
+const questSig=()=>S.quests.map(qProg).join()+'|'+S.badges.length;
+function claimQuest(j){const q=S.quests[j];if(!q||qProg(q)<q.n)return;const amt=qReward();earn(amt);S.questsDone=(S.questsDone||0)+1;S.quests.splice(j,1);const nq=newQuest();S.quests.splice(j,0,nq);toast(`📜 Úkol splněn! +${fmt(amt)} 🪙`);confetti(70);sfx.fan();persist()}
+
+/* ---------- Avatar ---------- */
+function avatar(L){
+  const h=L.hair,sk=L.skin,ap=L.apron;let back='',hat='';
+  if(L.style==='long')back=`<path d="M27 50Q27 28 50 28Q73 28 73 50L76 94Q50 102 24 94Z" fill="${h}"/>`;
+  if(L.style==='pig')back=`<ellipse cx="24" cy="68" rx="8" ry="16" fill="${h}"/><ellipse cx="76" cy="68" rx="8" ry="16" fill="${h}"/><circle cx="27" cy="52" r="4" fill="${ap}"/><circle cx="73" cy="52" r="4" fill="${ap}"/>`;
+  if(L.style==='bun')back=`<circle cx="50" cy="27" r="11" fill="${h}"/>`;
+  if(L.style==='short')back=`<path d="M27 52Q27 28 50 28Q73 28 73 52L73 66Q50 70 27 66Z" fill="${h}"/>`;
+  if(L.style==='pony')back=`<path d="M66 36Q90 44 82 80Q80 90 72 92Q78 70 64 46Z" fill="${h}"/><circle cx="68" cy="39" r="4" fill="${ap}"/>`;
+  if(L.hat==='chef')hat=`<g fill="#fff" stroke="#e8d6e1" stroke-width="1.5"><rect x="35" y="24" width="30" height="11" rx="3"/><circle cx="39" cy="20" r="8"/><circle cx="50" cy="15" r="10"/><circle cx="61" cy="20" r="8"/></g>`;
+  if(L.hat==='bow')hat=`<g transform="translate(65 34) rotate(20)"><path d="M0 0L-11-8L-11 8ZM0 0L11-8L11 8Z" fill="#ff4f9a"/><circle r="3.4" fill="#ff8cc0"/></g>`;
+  if(L.hat==='ears')hat=`<path d="M31 40L29 17L45 31ZM69 40L71 17L55 31Z" fill="${h}"/><path d="M33 34L32 23L40 30ZM67 34L68 23L60 30Z" fill="#ffb3cf"/>`;
+  if(L.hat==='flowers')hat=[[31,42],[37,35],[44,31],[51,30],[58,31],[65,35],[70,42]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="4.3" fill="${['#ff8cc0','#ffd36b','#8fd8ff','#b79bff'][i%4]}"/><circle cx="${x}" cy="${y}" r="1.6" fill="#fff"/>`).join('');
+  if(L.hat==='crown')hat=`<path d="M35 35L35 20L42.5 27L50 15L57.5 27L65 20L65 35Z" fill="#ffd23f" stroke="#e0a800" stroke-width="1.5" stroke-linejoin="round"/><circle cx="50" cy="29" r="2.6" fill="#ff4f9a"/><circle cx="40" cy="31" r="1.8" fill="#4fc3ff"/><circle cx="60" cy="31" r="1.8" fill="#4fc3ff"/>`;
+  if(L.hat==='horn')hat=`<path d="M45.5 33L50 6L54.5 33Z" fill="#fff1a8" stroke="#f0b400" stroke-width="1.2"/><path d="M46.5 27L53.5 24.5M47.5 20L52.5 18M48.5 13.5L51.5 12" stroke="#f0b400" stroke-width="1.2"/><circle cx="38" cy="34" r="3.5" fill="#ff8cc0"/><circle cx="62" cy="34" r="3.5" fill="#b79bff"/>`;
+  return`<svg viewBox="0 0 100 120" aria-hidden="true">${back}
+    <path d="M28 120L32 88Q36 79 50 79Q64 79 68 88L72 120Z" fill="#fff" stroke="#efdbe6" stroke-width="1.5"/>
+    <path d="M40 81L38 90M60 81L62 90" stroke="${ap}" stroke-width="3" stroke-linecap="round"/>
+    <path d="M36 120L37 90L63 90L64 120Z" fill="${ap}"/><rect x="42" y="97" width="16" height="8" rx="3" fill="#fff" opacity=".55"/>
+    <rect x="45" y="67" width="10" height="13" fill="${sk}"/>
+    <circle cx="50" cy="52" r="20" fill="${sk}"/>
+    <ellipse cx="42.5" cy="54" rx="2.5" ry="3.2" fill="#3b2230"/><ellipse cx="57.5" cy="54" rx="2.5" ry="3.2" fill="#3b2230"/>
+    <circle cx="43.4" cy="52.8" r="1" fill="#fff"/><circle cx="58.4" cy="52.8" r="1" fill="#fff"/>
+    <ellipse cx="36.5" cy="60" rx="4" ry="2.4" fill="#ff7fa8" opacity=".5"/><ellipse cx="63.5" cy="60" rx="4" ry="2.4" fill="#ff7fa8" opacity=".5"/>
+    <path d="M45.5 61Q50 65.5 54.5 61" stroke="#3b2230" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    <path d="M29.5 51Q30 31 50 31Q70 31 70.5 51Q63 40 55 42Q50 35 44 42Q36 42 29.5 51Z" fill="${h}"/>
+    ${hat}</svg>`;
+}
+function renderBaker(){$('#baker').innerHTML=avatar(S.look)}
+
+/* ---------- Daily gift + music ---------- */
+const dayKey=d=>`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+function checkDaily(){
+  const t=dayKey(new Date());if(S.lastDay===t)return;
+  const y=dayKey(new Date(Date.now()-864e5));S.streak=S.lastDay===y?(S.streak||0)+1:1;S.lastDay=t;
+  const amt=Math.max(100,perSec(false)*300)*(1+.25*Math.min(S.streak-1,8));earn(amt);persist();
+  showOv(`<div class="hero">🎁</div><h2>Denní dárek</h2><p>${S.streak>1?`Hraješ už ${S.streak}. den po sobě! Čím víc dní v řadě, tím větší dárek.`:'Každý den, kdy přijdeš, na tebe čeká dárek.'}</p>
+    <div class="days">${Array.from({length:7},(_,k)=>`<span class="${k<Math.min(S.streak,7)?'on':''}">${k<Math.min(S.streak,7)?'🎀':k+1}</span>`).join('')}</div>
+    <div class="bigstar">+${fmt(amt)} 🪙</div><button class="big" data-close>Děkuju!</button>`);
+}
+let musicIv=null;
+const MEL=[523,659,784,659,587,698,880,698,523,659,784,1046,988,784,659,587];
+function setMusic(){clearInterval(musicIv);musicIv=null;if(S.music&&!document.hidden){let k=0;musicIv=setInterval(()=>{if(!S.sound)return;const f=MEL[k%MEL.length];tone(f,.32,'sine',.025);if(k%4===0)tone(f/2,.9,'triangle',.02);k++},320)}}
+
+function serveVip(){if(!vip)return;earn(vip.bonus);S.vipServed++;toast(`${vip.a} Děkuju! +${fmt(vip.bonus)} 🪙`);sfx.yay();confetti(60);vip=null;$('#vipSpot').innerHTML='';vipTimer=35+Math.random()*40}
+
+/* ---------- Loop ---------- */
+let autoT=0,uiT=0,saveT=0;
+function tick(dt){
+  S.played+=dt;
+  S.st.forEach((s,i)=>{
+    if(!s.n||!s.mgr)return;
+    s.run=true;
+    const T=cycT(i);s.p+=dt/T;
+    if(s.p>=1){
+      const c=Math.floor(s.p);s.p-=c;
+      const amt=cycRev(i)*c;earn(amt);
+      if(T>=.4&&tab==='bake'&&!K)floatEarn(i,amt);
+    }
+  });
+  if(K)kitchenTick(dt);
+  if(frenzy>0){frenzy-=dt;const f=$('#frenzy');f.hidden=frenzy<=0;f.textContent=`✨ ×7 · ${Math.ceil(frenzy)} s`;if(frenzy<=0&&tab==='bake')rows.forEach((_,i)=>refreshRow(i))}
+  if(gold){gold.t-=dt;if(gold.t<=0){gold.el.remove();gold=null;goldT=50+Math.random()*70}}
+  else if(!K&&S.st.some(x=>x.n)){goldT-=dt;if(goldT<=0)spawnGold()}
+  shopT-=dt;if(shopT<=0){spawnShopper();const ps=perSec(true);shopT=Math.max(1.5,7-Math.log10(ps+1))*(.6+Math.random()*.8)}
+  badgeT+=dt;if(badgeT>=1){badgeT=0;checkBadges();if(tab==='quest'&&questSig()!==lastSig)render()}
+  if(vip){vip.t-=dt;if(vip.auto>0){vip.auto-=dt;if(vip.auto<=0)serveVip()}if(vip){const b=$('#vipBar');if(b)b.style.width=(vip.t/vip.max*100)+'%';if(vip.t<=0){vip=null;$('#vipSpot').innerHTML='';vipTimer=30+Math.random()*30}}}
+  else if(S.st.some(x=>x.n)&&!K){vipTimer-=dt;if(vipTimer<=0)spawnVip()}
+  autoT+=dt;
+  if(autoT>=.4){autoT=0;let changed=false;
+    if(S.auto.buyer&&S.tog.buyer){for(let k=0;k<25;k++){let best=-1,bc=Infinity;for(let i=0;i<visibleCount();i++){const c=costN(i,1);if(c<bc){bc=c;best=i}}if(best<0||S.coins<bc)break;buySt(best,1);changed=true}}
+    if(S.auto.owl&&S.tog.owl){const u=UPG.find(x=>!owned.has(x.id));if(u&&S.coins>=price(u.cost)){buyUpg(u.id,true);toast(`🦉 Sovička koupila: ${u.n}`);changed=true}}
+    if(changed&&(tab==='bake'||tab==='upg'))render();
+  }
+  uiT+=dt;if(uiT>=.12){uiT=0;updateUI()}
+  saveT+=dt;if(saveT>=5){saveT=0;persist()}
+  updateBars();
+}
+let last=0,paused=false;
+function loop(ts){requestAnimationFrame(loop);const dt=Math.min(1,(ts-last)/1000||0);last=ts;if(!paused)tick(dt)}
+
+/* ---------- Rendering ---------- */
+let tab='bake',rows=[];
+function render(){
+  const b=$('#body');const y=b.scrollTop;
+  rows=[];
+  ({bake:renderBake,auto:renderAuto,upg:renderUpg,quest:renderQuest,star:renderStar,style:renderStyle})[tab]();
+  b.scrollTop=y;updateUI();
+}
+function renderBake(){
+  const vc=visibleCount();
+  let h=`<div class="bar"><h2>Tvoje pekárny</h2><div class="seg">${[1,10,25,'max'].map(m=>`<button data-mode="${m}" class="${buyMode===m?'on':''}">${m==='max'?'MAX':'×'+m}</button>`).join('')}</div></div>`;
+  for(let i=0;i<vc;i++){
+    const s=S.st[i],L=!s.n;
+    h+=`<div class="st${L?' lock':''}" id="row${i}">
+      <button class="sic" data-bake="${i}" aria-label="Upéct ${ST[i].n}">${ST[i].ic}${L?'':`<span class="cnt">${s.n}</span>`}${s.mgr?`<span class="mg">${HELP[i][0]}</span>`:''}</button>
+      <div class="smid"><div class="sname">${ST[i].n}<small class="sms"></small></div>
+        <div class="sbar"><i></i><span class="srev"></span></div>
+        <div class="stime"></div></div>
+      <button class="sbuy" data-buy="${i}"><b class="sbq"></b><span class="sbc"></span></button>
+    </div>`;
+  }
+  if(vc<ST.length)h+=`<p class="note">Další pekárna se objeví, až otevřeš tu poslední. 🔒</p>`;
+  $('#body').innerHTML=h;
+  for(let i=0;i<vc;i++){const r=$('#row'+i);rows[i]={r,bar:r.querySelector('.sbar'),fill:r.querySelector('.sbar i'),rev:r.querySelector('.srev'),time:r.querySelector('.stime'),ms:r.querySelector('.sms'),buy:r.querySelector('.sbuy'),bq:r.querySelector('.sbq'),bc:r.querySelector('.sbc'),ic:r.querySelector('.sic')};refreshRow(i)}
+}
+function refreshRow(i){
+  const R=rows[i];if(!R||tab!=='bake')return;const s=S.st[i];
+  if(!s.n){R.rev.textContent='zamčeno';R.time.textContent='';R.ms.textContent='Kup první a začni péct';R.ic.classList.remove('idle');return}
+  const T=cycT(i);
+  R.rev.textContent=s.mgr?`+${fmt(cycRev(i))} 🪙`:`V kuchyni až +${fmt(kitchenReward(i,3))} 🪙`;
+  R.bar.classList.toggle('fast',T<.25&&s.run);
+  const nm=nextMs(s.n);
+  R.ms.textContent=nm?`Bonus u ${nm} ks: ${SPEED_MS.includes(nm)?'2× rychleji a ':''}2× víc`:'Všechny bonusy získány 🏆';
+  R.ic.classList.toggle('idle',!s.mgr);
+  const c=R.ic.querySelector('.cnt');if(c)c.textContent=s.n;
+}
+function updateBars(){
+  if(tab!=='bake')return;
+  rows.forEach((R,i)=>{if(!R)return;const s=S.st[i];if(!s.n){R.fill.style.width='0';return}
+    const T=cycT(i);R.fill.style.width=(s.mgr?s.p*100:0)+'%';
+    R.time.textContent=s.mgr?`${HELP[i][0]} ${HELP[i][1]} peče sama · ${fmtT(T)} · ťukni a peč taky`:`Ťukni na ${ST[i].ic} a jdi do kuchyně`;
+  });
+}
+function updateUI(){
+  $('#coins').textContent=fmt(S.coins)+' 🪙';
+  const ps=perSec(true);
+  $('#rate').textContent=ps>0?`+${fmt(ps)} 🪙 za sekundu`:'Ťukni na cupcake a začni péct';
+  $('#starp').textContent='✨ '+S.stars;
+  $('#bSound').textContent=S.sound?'🔊':'🔇';
+  if(tab==='bake')rows.forEach((R,i)=>{if(!R)return;const k=buyQty(i),c=costN(i,k);R.bq.textContent=S.st[i].n?`Koupit ×${k}`:'Otevřít';R.bc.textContent=fmt(c)+' 🪙';R.buy.disabled=S.coins<c});
+  document.querySelectorAll('[data-cost]').forEach(b=>{b.disabled=S.coins<+b.dataset.cost});
+  const dot=(t,on)=>{const b=document.querySelector(`.tabs [data-tab=${t}]`);const d=b.querySelector('.dot');if(on&&!d)b.insertAdjacentHTML('beforeend','<i class="dot"></i>');if(!on&&d)d.remove()};
+  dot('auto',S.st.some((x,i)=>x.n&&!x.mgr&&S.coins>=mgrCost(i))||AUTO.some(a=>!S.auto[a.id]&&S.coins>=price(a.cost)));
+  dot('upg',UPG.some(u=>!owned.has(u.id)&&S.coins>=price(u.cost)));
+  dot('star',potentialStars()-S.stars>=Math.max(1,Math.ceil(S.stars*.25)));
+  dot('quest',S.quests.some(q=>qT(q)&&qProg(q)>=q.n));
+  $('#bMusic').style.opacity=S.music?1:.45;
+}
+function renderAuto(){
+  let h=`<div class="bar"><h2>Pomocnice</h2></div><p class="note">Pomocnice pečou úplně samy, i když máš hru zavřenou. Ty pak jen sbíráš mincičky.</p>`;
+  for(let i=0;i<visibleCount();i++){const s=S.st[i];
+    h+=`<div class="item"><div class="ic">${HELP[i][0]}</div><div class="tx"><b>${HELP[i][1]} · ${ST[i].ic} ${ST[i].n}</b><small>${s.mgr?'Peče za tebe pořád dokola.':s.n?'Bude péct automaticky.':'Nejdřív si otevři tuhle pekárnu.'}</small></div>${s.mgr?'<button class="buy own" disabled>Pracuje</button>':s.n?`<button class="buy" data-mgr="${i}" data-cost="${mgrCost(i)}">${fmt(mgrCost(i))} 🪙</button>`:`<button class="buy" disabled>🔒</button>`}</div>`}
+  h+=`<div class="h3">Kouzelná automatizace</div>`;
+  for(const a of AUTO){const own=S.auto[a.id];
+    h+=`<div class="item"><div class="ic">${a.ic}</div><div class="tx"><b>${a.n}</b><small>${a.t}</small></div>${own?(a.toggle?`<button class="sw${S.tog[a.id]?' on':''}" data-tog="${a.id}" aria-label="Zapnout: ${a.n}" aria-pressed="${!!S.tog[a.id]}"></button>`:'<button class="buy own" disabled>Pracuje</button>'):`<button class="buy" data-auto="${a.id}" data-cost="${price(a.cost)}">${fmt(price(a.cost))} 🪙</button>`}</div>`}
+  $('#body').innerHTML=h;
+}
+function renderUpg(){
+  const left=UPG.filter(u=>!owned.has(u.id)).slice(0,14);
+  let h=`<div class="bar"><h2>Vylepšení</h2><span class="note">${owned.size} / ${UPG.length}</span></div>`;
+  h+=left.map(u=>`<div class="item"><div class="ic">${u.ic}</div><div class="tx"><b>${u.n}</b><small>${u.t}</small></div><button class="buy" data-upg="${u.id}" data-cost="${price(u.cost)}">${fmt(price(u.cost))} 🪙</button></div>`).join('')||'<p class="note">Máš úplně všechno! 🏆</p>';
+  $('#body').innerHTML=h;
+}
+let presArmed=false;
+function renderStar(){
+  const pot=potentialStars(),gain=pot-S.stars;
+  const me=curUser&&readAcc().users[curUser];
+  $('#body').innerHTML=`
+    <div class="card">
+      <b style="font-family:var(--fd);font-size:18px">👤 ${esc(me?me.name:'')}</b>
+      <p class="note">Jsi přihlášená. Tvoje cukrárna se ukládá do tvého účtu.</p>
+      <button class="big" id="bLogout" style="background:#fff;color:var(--accent);border:3px solid var(--accent);box-shadow:none">Odhlásit se</button>
+    </div>
+    <div class="card">
+      <b style="font-family:var(--fd);font-size:18px">Obtížnost</b>
+      <div class="seg" style="justify-self:center">${DIFF.map((d,j)=>`<button data-diff="${j}" class="${(S.diff??1)===j?'on':''}">${d.ic} ${d.n}</button>`).join('')}</div>
+      <p class="note">${DF().d}</p>
+    </div>
+    <div class="card">
+      <div class="bigstar">✨ ${S.stars}</div>
+      <p class="note">Každá kouzelná hvězdička zvyšuje všechny výdělky o 5 %. Teď máš bonus <b>+${S.stars*5} %</b>.</p>
+      <p class="note">Když otevřeš novou cukrárnu, začneš znovu od jednoho cupcaku. Hvězdičky, výzdoba a kouzelná automatizace ti ale zůstanou.</p>
+      <button class="big" id="bPres" ${gain<1?'disabled':''}>${gain<1?'Zatím žádné nové hvězdičky':`Otevřít novou cukrárnu · +${gain} ✨`}</button>
+      ${gain<1?`<p class="note">Další hvězdičku dostaneš, až celkem vyděláš ${fmt(Math.pow(S.stars+1,2)*1e5)} 🪙.</p>`:''}
+    </div>
+    <div class="stats">
+      <div class="stat"><b>${fmt(S.allTime)}</b><small>Vyděláno celkem</small></div>
+      <div class="stat"><b>${fmt(S.run)}</b><small>V této cukrárně</small></div>
+      <div class="stat"><b>${S.st.reduce((a,x)=>a+x.n,0)}</b><small>Plechů</small></div>
+      <div class="stat"><b>${S.vipServed}</b><small>VIP návštěv</small></div>
+      <div class="stat"><b>${S.baked||0} · ${S.perfect||0} ⭐</b><small>Upečeno · dokonale</small></div>
+      <div class="stat"><b>${Math.floor(S.played/60)} min</b><small>Odehráno</small></div>
+    </div>
+    <div class="field"><label for="iName">Jméno cukrárny</label><input id="iName" maxlength="28" value="${esc(S.name)}" placeholder="Cukrárna U Jahůdky"></div>
+    <button class="note" id="bWipe" style="text-decoration:underline;justify-self:center;padding:6px">Smazat celou hru a začít úplně od nuly</button>`;
+  presArmed=false;
+}
+function renderDeco(){
+  let h=`<div class="bar" style="margin-top:12px"><h2>Výzdoba cukrárny</h2></div><div class="h3">Tapety</div>`;
+  h+=THEMES.map(t=>{const own=S.themes.includes(t.id),on=S.theme===t.id;return`<div class="item"><div class="ic">${t.ic}</div><div class="tx"><b>${t.n}</b></div>${on?'<button class="buy own" disabled>Používáš</button>':own?`<button class="buy own" data-theme="${t.id}">Použít</button>`:`<button class="buy" data-theme="${t.id}" data-cost="${t.cost}">${fmt(t.cost)} 🪙</button>`}</div>`}).join('');
+  h+=`<div class="h3">Na poličku</div>`;
+  h+=DECOS.map(d=>{const own=S.decos.includes(d.id);return`<div class="item"><div class="ic">${d.ic}</div><div class="tx"><b>${d.n}</b></div>${own?'<button class="buy own" disabled>Na poličce</button>':`<button class="buy" data-deco="${d.id}" data-cost="${d.cost}">${fmt(d.cost)} 🪙</button>`}</div>`}).join('');
+  return h;
+}
+function renderStyle(){
+  let h=`<div class="bar"><h2>Tvoje cukrářka</h2></div><div class="avatar-big">${avatar(S.look)}</div>`;
+  for(const[key,g]of Object.entries(LOOK)){
+    h+=`<div class="h3">${g.n}</div><div class="looks">`+g.items.map(it=>{
+      const own=it.cost===0||S.lookOwned.includes(key+':'+it.v),on=S.look[key]===it.v;
+      const inner=it.l?it.l:`<span class="dotc" style="background:${it.v}"></span>`;
+      return`<button class="lk${on?' on':''}" data-look="${key}" data-v="${it.v}" ${own?'':`data-cost="${it.cost}"`} aria-label="${g.n}${it.l?': '+it.l:''}">${inner}${own?'':`<small>${fmt(it.cost)} 🪙</small>`}</button>`}).join('')+`</div>`;
+  }
+  $('#body').innerHTML=h+renderDeco();
+}
+function renderQuest(){
+  ensureQuests();lastSig=questSig();const rw=qReward();
+  let h=`<div class="bar"><h2>Úkoly</h2><span class="note">Splněno: ${S.questsDone||0}</span></div>`;
+  h+=S.quests.map((q,j)=>{const p=qProg(q),done=p>=q.n,T=qT(q);return`<div class="quest${done?' done':''}"><div class="qt"><span style="font-size:24px">${T.ic}</span><b>${T.t(q)}</b>${done?`<button class="buy" data-claim="${j}">Vzít ${fmt(rw)} 🪙</button>`:`<span class="note">${p} / ${q.n}</span>`}</div><div class="qbar"><i style="width:${p/q.n*100}%"></i></div></div>`}).join('');
+  h+=`<p class="note">Odměna za úkol roste s tvojí cukrárnou. Teď je to ${fmt(rw)} 🪙.</p>`;
+  h+=`<div class="bar" style="margin-top:8px"><h2>Odznáčky</h2><span class="note">${S.badges.length}/${BADGES.length} · +${S.badges.length*2} % k výdělku</span></div><div class="badges">${BADGES.map((b,j)=>`<div class="badge${S.badges.includes(j)?'':' off'}"><span>${b[0]}</span>${b[1]}</div>`).join('')}</div>`;
+  $('#body').innerHTML=h;
+}
+function renderScene(){
+  $('#app').className=S.theme==='pink'?'':'t-'+S.theme;
+  $('#sign').textContent=S.name||'Cukrárna U Jahůdky';
+  const d=S.decos.map(id=>DECOS.find(x=>x.id===id).ic);
+  $('#shelf').innerHTML=(d.length?d:['🍰','🫖']).map(x=>`<span>${x}</span>`).join('');
+  renderStaff();renderBaker();
+}
+function renderStaff(){$('#staff').innerHTML=S.st.map((x,i)=>x.mgr?`<span>${HELP[i][0]}</span>`:'').join('')+(S.auto.seller?'<span>🐶</span>':'')}
+function floatEarn(i,amt){const R=rows[i];if(!R)return;const f=document.createElement('div');f.className='earn';f.textContent='+'+fmt(amt);R.r.appendChild(f);setTimeout(()=>f.remove(),1000)}
+let toastQ=[],toastOn=false;
+function toast(t){if(toastQ.length>3)toastQ.shift();toastQ.push(t);if(!toastOn)nextToast()}
+function nextToast(){const t=toastQ.shift();if(!t){toastOn=false;return}toastOn=true;const f=document.createElement('div');f.className='toast';f.textContent=t;$('.scene').appendChild(f);setTimeout(()=>{f.remove();nextToast()},toastQ.length?1100:2000)}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function setTab(t){tab=t;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x.dataset.tab===t));$('#body').scrollTop=0;render()}
+
+/* ---------- Events ---------- */
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;ac();sfx.pop();setTab(b.dataset.tab)});
+$('#body').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;ac();
+  const d=b.dataset;
+  if(d.bake!==undefined)return bake(+d.bake);
+  if(d.buy!==undefined){const i=+d.buy,wasLocked=!S.st[i].n;if(buySt(i)){if(wasLocked)render();else{refreshRow(i);updateUI()}}return}
+  if(d.mode){buyMode=d.mode==='max'?'max':+d.mode;sfx.pop();return render()}
+  if(d.mgr!==undefined){buyMgr(+d.mgr);return render()}
+  if(d.auto){buyAuto(d.auto);renderStaff();return render()}
+  if(d.tog){S.tog[d.tog]=!S.tog[d.tog];sfx.pop();return render()}
+  if(d.upg){buyUpg(d.upg);return render()}
+  if(d.diff!==undefined){S.diff=+d.diff;sfx.pop();persist();toast(`Obtížnost: ${DF().ic} ${DF().n}`);return render()}
+  if(d.claim!==undefined){claimQuest(+d.claim);return render()}
+  if(d.look){const it=LOOK[d.look].items.find(x=>x.v===d.v),id=d.look+':'+d.v;
+    if(it.cost&&!S.lookOwned.includes(id)){if(S.coins<it.cost)return;S.coins-=it.cost;S.lookOwned.push(id);sfx.yay();confetti(40)}else sfx.pop();
+    S.look[d.look]=d.v;S.lookChanged=true;renderBaker();persist();return render()}
+  if(d.theme){const t=THEMES.find(x=>x.id===d.theme);if(!S.themes.includes(t.id)){if(S.coins<t.cost)return;S.coins-=t.cost;S.themes.push(t.id);confetti(40)}S.theme=t.id;sfx.buy();renderScene();return render()}
+  if(d.deco){const t=DECOS.find(x=>x.id===d.deco);if(S.coins<t.cost)return;S.coins-=t.cost;S.decos.push(t.id);sfx.yay();confetti(40);renderScene();return render()}
+  if(b.id==='bLogout')return logout();
+  if(b.id==='bPres'){
+    if(!presArmed){presArmed=true;b.textContent='Opravdu? Ťukni ještě jednou ✨';setTimeout(()=>{if(presArmed&&tab==='star')renderStar()},4000);return}
+    const pot=potentialStars();
+    S={...S,coins:0,run:0,stars:pot,st:fresh().st,upg:[],quests:[]};ensureQuests();owned=new Set();vip=null;$('#vipSpot').innerHTML='';persist();renderScene();setTab('bake');
+    confetti(180);sfx.fan();toast(`Nová cukrárna! Máš ${pot} ✨`);return;
+  }
+  if(b.id==='bWipe'){
+    if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Opravdu smazat úplně všechno? Ťukni znovu.';return}
+    S=fresh();ensureQuests();owned=new Set();vip=null;$('#vipSpot').innerHTML='';persist();renderScene();setTab('bake');showWelcome();
+  }
+});
+$('#body').addEventListener('input',e=>{if(e.target.id==='iName'){S.name=e.target.value.trim().slice(0,28);renderScene();persist()}});
+$('#vipSpot').addEventListener('click',()=>{ac();serveVip()});
+$('#bSound').onclick=()=>{S.sound=!S.sound;ac();sfx.pop();updateUI();persist()};
+$('#bPause').onclick=()=>{ac();pauseGame()};
+$('#bMusic').onclick=()=>{S.music=!S.music;ac();setMusic();updateUI();persist();toast(S.music?'🎵 Hudba hraje':'🎵 Hudba vypnutá')};
+document.addEventListener('pointerdown',()=>{if(S.music&&!musicIv){ac();setMusic()}});
+document.addEventListener('visibilitychange',()=>{setMusic();if(!curUser)return;if(document.hidden)persist();else{const away=(Date.now()-S.last)/1000;if(away>30)offline(away)}});
+addEventListener('pagehide',persist);
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||!curUser)return;if(e.key==='p'||e.key==='P'){if($('#ov').hidden)pauseGame();else hideOv();return}if(e.key==='Escape'&&K)return closeKitchen();const n=+e.key;if(n>=1&&n<=7)bake(n-1);if(e.key===' '&&vip){e.preventDefault();serveVip()}});
+
+/* ---------- Kitchen ---------- */
+let K=null;
+const STEPS=['Recept','Míchání','Pečení','Zdobení'];
+const KD=i=>{const D=DF();return{time:[34,36,40,44,46,52,56][i]*D.time,show:Math.max(1.5,(5-i*.4)*D.show),zone:(.2-i*.018)*D.zone,oven:(3.3-i*.2)*D.oven,tops:[1,1,2,2,2,3,3][i]+D.tops,stir:1600+i*220+(S.diff||0)*400,spoil:D.spoil,peek:D.peek,ordered:D.ordered}};
+const recTot=r=>Object.values(r).reduce((a,b)=>a+b,0);
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function openKitchen(i){
+  const d=KD(i),tops=[];while(tops.length<d.tops){const t=Math.random()*TOPS.length|0;if(!tops.includes(t))tops.push(t)}
+  const zs=.42+Math.random()*(.9-d.zone-.42);
+  K={i,d,step:0,have:{},mist:0,spoil:0,peeks:0,stir:0,heat:0,heatDone:false,score:0,heatMsg:'',zone:[zs,zs+d.zone],
+     want:{f:Math.random()*FROST.length|0,t:tops},got:{f:null,t:[]},anim:null,tl:d.time,showT:0,order:shuffle(Object.keys(ING))};
+  $('#kitchen').hidden=false;renderK();
+}
+function closeKitchen(){K=null;$('#kitchen').hidden=true;$('#kitchen').innerHTML='';render()}
+function ipos(k,j){const h=(k.charCodeAt(0)*31+k.charCodeAt(1)*7+j*53)%97;return{x:30+(h*13)%40,y:30+(h*29)%40}}
+function topsHtml(list,animLast){const n=list.length;return list.map((t,k)=>`<div class="ktop${animLast&&k===n-1?'':' on'}" style="left:calc(50% + ${(k-(n-1)/2)*36}px)">${TOPS[t][0]}</div>`).join('')}
+function renderK(){
+  const st=ST[K.i];let b='';
+  if(K.step===0){
+    const showing=K.showT>0,got=recTot(K.have),tot=recTot(st.rec);
+    b=`<h3>1. Dej do mísy suroviny podle receptu</h3>
+    ${showing?`<div class="chips">${Object.entries(st.rec).map(([k,n],j)=>`<span class="chip">${K.d.ordered?(j+1)+'. ':''}${ING[k][0]} ${ING[k][1]} ×${n}</span>`).join('')}</div><p class="ksub"><b id="kcount">👀 Zapamatuj si recept!</b></p>`
+      :`<div class="chips">${Object.entries(st.rec).map(([k,n],j)=>`<span class="chip${(K.have[k]||0)>=n?' ok':''}">${K.d.ordered?(j+1)+'. ':''}${ING[k][0]} ${ING[k][1]} ${K.have[k]||0}/${n}</span>`).join('')}</div>`}
+    <div class="bowl" id="bowl">${Object.entries(K.have).map(([k,n])=>Array.from({length:n},(_,j)=>{const p=ipos(k,j);return`<span class="in" style="left:${p.x}%;top:${p.y}%;margin:-16px 0 0 -14px">${ING[k][0]}</span>`}).join('')).join('')}</div>
+    <p class="ksub" id="ksay">${showing?'Suroviny půjde přidávat, až se recept schová.':`Ťukej na suroviny podle receptu.${K.d.ordered?' Záleží na pořadí!':''} ${K.d.spoil===1?'Jediná chyba':K.d.spoil+' chyby'} a těsto se pokazí.`}</p>
+    <div class="ingr">${K.order.map(k=>`<button class="ing" data-ing="${k}" ${showing?'disabled':''}><span>${ING[k][0]}</span>${ING[k][1]}</button>`).join('')}</div>`;
+  }else if(K.step===1){
+    b=`<h3>2. Zamíchej těsto</h3>
+    <p class="ksub" id="ksay">${S.auto.mixer?'🌀 Kuchyňský robot míchá za tebe…':'Rychle krouž prstem nebo myší po míse, dokud není těsto hladké!'}</p>
+    <div class="bowl" id="bowl"><div class="batter" id="batter" style="opacity:1"></div><span class="spoon" id="spoon">🥄</span></div>
+    <div class="ring"><i id="kprog"></i></div>`;
+  }else if(K.step===2){
+    const[a,z]=K.zone.map(v=>(v*100).toFixed(1));
+    const bg=st.cold?`linear-gradient(90deg,#e6f1ff 0 ${a}%,#7fdc9f ${a}% ${z}%,#9fd6ff ${z}% 96%,#5a7bd8 96%)`:`linear-gradient(90deg,#f6e6c6 0 ${a}%,#7fdc9f ${a}% ${z}%,#f4b56c ${z}% 96%,#6b4a3a 96%)`;
+    b=`<h3>3. ${st.cold?'Šup do mrazáku':'Šup do trouby'}</h3>
+    <p class="ksub" id="ksay">${S.auto.timer?'⏲️ Chytrá trouba pohlídá čas sama.':'Ručička zrychluje! Ťukni, až bude přesně v zeleném.'}</p>
+    <div class="oven${st.cold?' cold':''}"><div class="win">${st.ic}</div></div>
+    <div class="meter" style="background:${bg}"><div class="needle" id="needle"></div></div>
+    <div class="mlab"><span>${st.cold?'tekuté':'syrové'}</span><span>${st.cold?'na kost':'připálené'}</span></div>
+    <button class="big" data-k="take" id="take">${st.cold?'Vyndat z mrazáku!':'Vyndat z trouby!'}</button>`;
+  }else if(K.step===3){
+    const w=K.want,g=K.got,done=g.t.length>=w.t.length;
+    b=`<h3>4. Ozdob podle objednávky</h3>
+    <div class="order">Zákaznice chce: <span class="swc" style="background:${FROST[w.f].c}"></span>${FROST[w.f].n} poleva · ozdoby v tomhle pořadí: ${w.t.map((t,k)=>`<b style="opacity:${k<g.t.length?.35:1}">${k+1}. ${TOPS[t][0]}</b>`).join(' ')}</div>
+    <div class="stage" style="--fc:${g.f!=null?FROST[g.f].c:'#fff'}"><div class="base">${st.ic}</div><div class="blob${g.f!=null&&K.anim!=='f'?' on':''}"></div>${topsHtml(g.t,K.anim==='t')}</div>
+    <p class="ksub" id="ksay">${g.f==null?'Nejdřív vyber polevu.':!done?'A teď ozdoby, jednu po druhé.':'Nádhera!'}</p>
+    <div class="frow">${FROST.map((f,j)=>`<button class="fbtn" data-fr="${j}" style="background:${f.c}" aria-label="${f.n} poleva" ${g.f!=null?'disabled':''}></button>`).join('')}</div>
+    <div class="frow">${TOPS.map((t,j)=>`<button class="tbtn" data-tp="${j}" aria-label="${t[1]}" ${g.f==null||done||g.t.includes(j)?'disabled':''}>${t[0]}</button>`).join('')}</div>`;
+  }else if(K.step===4){
+    const s=K.stars;
+    b=`<h3>${['','Hotovo!','Moc pěkné!','Dokonalé! Jsi mistryně cukrářka!'][s]}</h3>
+    <div class="stage" style="--fc:${FROST[K.want.f].c}"><div class="base">${st.ic}</div><div class="blob on"></div>${topsHtml(K.want.t,false)}</div>
+    <div class="kstars">${[1,2,3].map(n=>`<span class="${n<=s?'':'off'}">⭐</span>`).join('')}</div>
+    <p class="ksub">${K.heatMsg} · ${K.mist+K.peeks?`chybičky: ${K.mist+K.peeks}`:'bez chybičky'} · zbylo ${Math.ceil(K.tl)} s</p>
+    ${s<3?`<p class="ksub">Na 3 hvězdičky musíš upéct přesně v zeleném, bez jediné chybičky a mít v rezervě aspoň čtvrtinu času.</p>`:''}
+    <div class="bigstar">+${fmt(K.amt)} 🪙</div>
+    <div class="kbtns"><button class="big" data-k="again">Upéct další ${st.ic}</button><button class="big" style="background:#fff;color:var(--accent);border:3px solid var(--accent);box-shadow:none" data-k="close">Zpátky do cukrárny</button></div>`;
+  }else{
+    b=`<div class="hero">⏰</div><h3>Zákaznice se nedočkala a odešla…</h3><p class="ksub">Tentokrát nedostaneš nic. Příště musíš být rychlejší!</p>
+    <div class="kbtns"><button class="big" data-k="again">Zkusit znovu</button><button class="big" style="background:#fff;color:var(--accent);border:3px solid var(--accent);box-shadow:none" data-k="close">Zpátky do cukrárny</button></div>`;
+  }
+  $('#kitchen').innerHTML=`<div class="khead"><button class="ibtn" data-k="close" aria-label="Zpět do cukrárny">✕</button><div class="kava">${avatar(S.look)}</div><div class="kt"><b>${st.ic} ${st.n}</b><div class="kdots">${STEPS.map((_,j)=>`<i class="${j<=K.step?'on':''}"></i>`).join('')}</div></div>${K.step<4?`<button class="ibtn" data-k="pause" aria-label="Pauza">⏸️</button><div class="ktime${K.tl<8?' low':''}" id="ktime">⏱ ${Math.ceil(K.tl)} s</div>`:''}</div><div class="kbody">${b}</div>`;
+  if(K.step===1)bindStir();
+  if(K.anim){const el=K.anim==='f'?$('.blob'):[...document.querySelectorAll('.ktop')].pop();K.anim=null;requestAnimationFrame(()=>requestAnimationFrame(()=>el&&el.classList.add('on')))}
+}
+function kSay(t){const el=$('#ksay');if(el)el.textContent=t}
+function shakeEl(el){if(!el)return;el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
+function addIng(k){
+  if(K.showT>0)return;
+  const rec=ST[K.i].rec,need=rec[k]||0,have=K.have[k]||0;
+  const nextK=Object.keys(rec).find(a=>(K.have[a]||0)<rec[a]);
+  const wrongOrder=K.d.ordered&&have<need&&k!==nextK;
+  if(have>=need||wrongOrder){
+    K.mist++;K.spoil++;sfx.no();shakeEl($('#bowl'));
+    if(K.spoil>=K.d.spoil){K.have={};K.spoil=0;renderK();kSay('💥 Těsto se pokazilo! Začni znovu.');return}
+    kSay(`${wrongOrder?`${ING[k][1]} ještě ne, špatné pořadí!`:need?`${ING[k][1]} už je dost!`:`${ING[k][1]} do receptu nepatří!`} Chyby: ${K.spoil}/${K.d.spoil}`);return;
+  }
+  K.have[k]=have+1;sfx.pop();renderK();
+  if(Object.entries(rec).every(([a,n])=>(K.have[a]||0)>=n)){sfx.buy();kSay('Všechno je v míse! 👏');setTimeout(()=>{if(K&&K.step===0){K.step=1;renderK()}},500)}
+}
+function peek(){if(!K||K.step!==0||K.showT>0)return;K.peeks++;K.tl-=K.d.peek;K.showT=1.5;sfx.pop();renderK()}
+function bindStir(){
+  const bowl=$('#bowl');let down=false,lx=0,ly=0;
+  const at=e=>{const r=bowl.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  bowl.addEventListener('pointerdown',e=>{ac();down=true;try{bowl.setPointerCapture(e.pointerId)}catch(_){}[lx,ly]=at(e);addStir(20)});
+  bowl.addEventListener('pointermove',e=>{if(!down)return;const[x,y]=at(e);addStir(Math.hypot(x-lx,y-ly));lx=x;ly=y;const sp=$('#spoon');if(sp){sp.style.left=x+'px';sp.style.top=y+'px'}});
+  const up=()=>{down=false};bowl.addEventListener('pointerup',up);bowl.addEventListener('pointercancel',up);
+}
+let stirSfx=0;
+function addStir(d){
+  if(!K||K.step!==1)return;K.stir+=d;
+  const p=Math.min(1,K.stir/K.d.stir);const i=$('#kprog');if(i)i.style.width=p*100+'%';
+  const bt=$('#batter');if(bt)bt.style.transform=`rotate(${K.stir*.6}deg)`;
+  const n=performance.now();if(n-stirSfx>140){stirSfx=n;tone(220+p*260,.06,'sine',.035)}
+  if(K.stir>=K.d.stir){K.step=2;K.heat=0;sfx.buy();kSay('Těsto je hladké jako hedvábí! ✨');setTimeout(()=>K&&renderK(),400)}
+}
+function kitchenTick(dt){
+  if(!K||K.step>=4)return;
+  K.tl-=dt;const kt=$('#ktime');if(kt){kt.textContent=`⏱ ${Math.max(0,Math.ceil(K.tl))} s`;kt.classList.toggle('low',K.tl<8)}
+  if(K.tl<=0){K.step=5;sfx.no();renderK();return}
+  if(K.step===0&&K.showT>0){K.showT-=dt;const c=$('#kcount');if(c)c.textContent=`👀 Zapamatuj si recept! Schová se za ${Math.ceil(K.showT)} s`;if(K.showT<=0)renderK()}
+  if(K.step===1&&S.auto.mixer){addStir(dt*700);const sp=$('#spoon');if(sp&&K){const a=K.stir/60;sp.style.left=(50+Math.cos(a)*22)+'%';sp.style.top=(50+Math.sin(a)*22)+'%'}}
+  if(K&&K.step===2&&!K.heatDone&&$('#needle')){
+    K.heat+=dt/K.d.oven*(.6+.8*K.heat);$('#needle').style.left=Math.min(100,K.heat*100)+'%';
+    if((S.auto.timer&&K.heat>=(K.zone[0]+K.zone[1])/2)||K.heat>=1)takeOut();
+  }
+}
+function takeOut(){
+  if(!K||K.step!==2||K.heatDone)return;K.heatDone=true;
+  const h=K.heat,cold=ST[K.i].cold,[a,z]=K.zone;let sc,msg;
+  if(h<a-.06){sc=1;msg=cold?'Ještě tekuté':'Ještě syrové'}
+  else if(h<a){sc=2;msg='Skoro! Ještě chviličku'}
+  else if(h<=z){sc=3;msg=cold?'Dokonale zmrzlé!':'Dokonale upečené!'}
+  else if(h<z+.06){sc=2;msg='Trošku moc, ale dobré'}
+  else{sc=1;msg=cold?'Zmrzlé na kost 🥶':'Připálené 😬'}
+  K.score=sc;K.heatMsg=msg;kSay(msg);sc===3?sfx.yay():sfx.no();
+  const t=$('#take');if(t)t.disabled=true;
+  setTimeout(()=>{if(K&&K.step===2){K.step=3;renderK()}},900);
+}
+function pickF(j,b){if(K.got.f!=null)return;if(j!==K.want.f){K.mist++;sfx.no();shakeEl(b);kSay('Tahle poleva to není, koukni na objednávku.');return}K.got.f=j;K.anim='f';sfx.pop();renderK()}
+function pickT(j,b){
+  if(K.got.f==null)return;const need=K.want.t[K.got.t.length];if(need==null)return;
+  if(j!==need){K.mist++;sfx.no();shakeEl(b);kSay(K.want.t.includes(j)?'Správná ozdoba, ale ve špatném pořadí!':'Tahle ozdoba to není, koukni na objednávku.');return}
+  K.got.t.push(j);K.anim='t';sfx.pop();renderK();if(K.got.t.length===K.want.t.length)setTimeout(finishK,800);
+}
+function finishK(){
+  if(!K||K.step!==3)return;
+  const errs=K.mist+K.peeks;
+  const stars=Math.max(1,Math.min(3,K.score-(errs>=3?2:errs>=1?1:0)-(K.tl<K.d.time*.25?1:0)));
+  const amt=kitchenReward(K.i,stars);earn(amt);
+  S.baked=(S.baked||0)+1;S.bakedBy=S.bakedBy||{};S.bakedBy[K.i]=(S.bakedBy[K.i]||0)+1;
+  if(stars===3){S.perfect=(S.perfect||0)+1;confetti(120);sfx.fan()}else{confetti(40);sfx.yay()}
+  K.stars=stars;K.amt=amt;K.step=4;renderK();persist();
+}
+$('#kitchen').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||!K)return;ac();const d=b.dataset;
+  if(d.k==='close'){sfx.pop();return closeKitchen()}
+  if(d.k==='again'){const i=K.i;sfx.pop();return openKitchen(i)}
+  if(d.k==='take')return takeOut();
+  if(d.k==='peek')return peek();
+  if(d.k==='pause')return pauseGame();
+  if(d.ing)return addIng(d.ing);
+  if(d.fr!==undefined)return pickF(+d.fr,b);
+  if(d.tp!==undefined)return pickT(+d.tp,b);
+});
+
+/* ---------- Offline + welcome ---------- */
+function offline(sec){
+  sec=Math.min(sec,8*3600);const ps=perSec(true);S.last=Date.now();if(ps<=0)return;
+  const amt=ps*sec;earn(amt);
+  const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);
+  showOv(`<div class="hero">🐰🧁🐱</div><h2>Vítej zpátky!</h2><p>Zatímco jsi byla pryč (${h?h+' h ':''}${m} min), pomocnice pekly a vydělaly:</p><div class="bigstar">+${fmt(amt)} 🪙</div><button class="big" data-close>Super, díky!</button>`);
+  confetti(80);
+}
+let ovQ=[];
+function pauseGame(){if(!$('#ov').hidden)return;persist();sfx.pop();showOv(`<div class="hero">⏸️</div><h2>Pauza</h2><p>Hra stojí. Neběží čas v kuchyni, pečení ani pomocnice.</p><button class="big" data-close>▶️ Pokračovat</button>`)}
+function showOv(h){const o=$('#ov');if(!o.hidden){ovQ.push(h);return}o.innerHTML=`<div class="panel">${h}</div>`;o.hidden=false;paused=true;const b=o.querySelector('.big');if(b)b.focus({preventScroll:true})}
+function hideOv(){$('#ov').hidden=true;$('#ov').innerHTML='';paused=false;last=performance.now();if(ovQ.length)showOv(ovQ.shift())}
+$('#ov').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ac();sfx.pop();
+  if(b.dataset.auth){authMode=b.dataset.auth;return showAuth()}
+  if(b.dataset.acc){authMode='in';showAuth();$('#aName').value=readAcc().users[b.dataset.acc].name;$('#aPass').focus();return}
+  if(b.dataset.eye!==undefined){document.querySelectorAll('#ov input[type=password],#ov input[data-pw]').forEach(i=>{i.dataset.pw=1;i.type=i.type==='password'?'text':'password'});return}
+  if(b.dataset.start!==undefined){const i=$('#wName');S.name=(i&&i.value.trim().slice(0,28))||'';S.started=true;persist();renderScene();hideOv();sfx.bell();checkDaily();return}
+  if(b.dataset.close!==undefined)hideOv();
+});
+function showWelcome(){
+  showOv(`<div class="hero">🧁🍩🍰</div><h1>Kouzelná cukrárna</h1>
+    <p>Začínáš s jedním plechem cupcaků. Postav z něj největší cukrárnu v celém království!</p>
+    <div class="field"><label for="wName">Jak se bude tvoje cukrárna jmenovat?</label><input id="wName" maxlength="28" placeholder="Cukrárna U Jahůdky" value="${esc(S.name)}"></div>
+    <ul class="how">
+      <li><span>🥣</span>Ťukni na zákusek a v kuchyni ho upeč: suroviny podle receptu, zamíchat, do trouby a ozdobit.</li>
+      <li><span>🛒</span>Kupuj další plechy a otevírej nové pekárny.</li>
+      <li><span>🐰</span>Najmi pomocnice. Pečou samy, i když máš hru zavřenou.</li>
+      <li><span>✨</span>Chytej kouzelné zákusky a obsluhuj VIP návštěvy, dají ti velký bonus.</li>
+      <li><span>📜</span>Plň úkoly a sbírej odznáčky.</li>
+      <li><span>👗</span>Obleč si svoji cukrářku a vyzdob cukrárnu.</li>
+      <li><span>🤖</span>Nakonec si cukrárnu úplně zautomatizuj.</li>
+    </ul>
+    <button class="big" data-start>Otevřít cukrárnu 🔔</button>`);
+}
+
+/* ---------- Confetti ---------- */
+const cv=$('#fx'),cx=cv.getContext('2d');let parts=[],fxOn=false;
+function fit(){const d=devicePixelRatio||1;cv.width=innerWidth*d;cv.height=innerHeight*d;cx.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',fit);fit();
+function confetti(n){if(reduceMotion)return;for(let i=0;i<n;i++)parts.push({x:innerWidth/2+(Math.random()-.5)*160,y:innerHeight*.3,vx:(Math.random()-.5)*12,vy:-Math.random()*11-3,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:SPR[i%5],w:6+Math.random()*5,life:1});if(!fxOn){fxOn=true;requestAnimationFrame(fx)}}
+function fx(){cx.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>p.life>0&&p.y<innerHeight+20);for(const p of parts){p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.life-=.008;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.globalAlpha=Math.min(1,p.life*2);cx.fillStyle=p.c;cx.fillRect(-p.w/2,-p.w/4,p.w,p.w/2);cx.restore()}if(parts.length)requestAnimationFrame(fx);else{fxOn=false;cx.clearRect(0,0,innerWidth,innerHeight)}}
+
+/* ---------- Accounts ---------- */
+const ACC_KEY='kouzelna-cukrarna-ucty';
+let curUser=null,authMode='in';
+function readAcc(){try{const a=JSON.parse(localStorage.getItem(ACC_KEY));return a&&a.users?a:{users:{}}}catch(e){return{users:{}}}}
+function writeAcc(a){try{localStorage.setItem(ACC_KEY,JSON.stringify(a));return true}catch(e){return false}}
+async function hashPw(pw,salt){const t=salt+'|'+pw;try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=2166136261;for(const ch of t){h^=ch.codePointAt(0);h=Math.imul(h,16777619)>>>0}return'f'+h.toString(16)}}
+const ukey=n=>n.trim().toLocaleLowerCase('cs');
+function lookOf(k){try{const s=JSON.parse(localStorage.getItem(KEY+':'+k));return{...fresh().look,...(s&&s.look)}}catch(e){return fresh().look}}
+function bootAuth(){const a=readAcc();let ss=null;try{ss=sessionStorage.getItem('kc-session')}catch(e){}const u=a.session||ss;if(u&&a.users[u])enterAccount(u);else showAuth()}
+function showAuth(){
+  const a=readAcc(),list=Object.entries(a.users);
+  if(!list.length)authMode='up';
+  const up=authMode==='up';
+  ovQ=[];$('#ov').hidden=true;
+  showOv(`<div class="hero">🧁🍩🍰</div><h1>Kouzelná cukrárna</h1>
+    <div class="seg" style="justify-self:center"><button data-auth="in" class="${up?'':'on'}">Přihlásit se</button><button data-auth="up" class="${up?'on':''}">Registrace</button></div>
+    ${!up&&list.length?`<div class="accs">${list.map(([k,u])=>`<button class="acc" data-acc="${esc(k)}"><span>${avatar(lookOf(k))}</span>${esc(u.name)}</button>`).join('')}</div>`:''}
+    ${up?'<p>Založ si účet a tvoje cukrárna bude jenom tvoje.</p>':''}
+    <form class="authf" id="authForm" novalidate>
+      <div class="field"><label for="aName">Přezdívka</label><input id="aName" autocomplete="username" maxlength="20" placeholder="${up?'Třeba Jahůdka':''}"></div>
+      <div class="field"><label for="aPass">Heslo</label><div class="pwrow"><input id="aPass" type="password" autocomplete="${up?'new-password':'current-password'}"><button type="button" data-eye aria-label="Ukázat heslo">👁️</button></div></div>
+      ${up?'<div class="field"><label for="aPass2">Heslo ještě jednou</label><input id="aPass2" type="password" autocomplete="new-password"></div>':''}
+      <label class="chk"><input type="checkbox" id="aStay" checked> Zůstat přihlášená</label>
+      <p class="aerr" id="aErr" role="alert"></p>
+      <button class="big" type="submit">${up?'Vytvořit účet ✨':'Přihlásit se'}</button>
+    </form>
+    <p class="note">Účty se ukládají jen v tomhle prohlížeči na tomhle zařízení.</p>`);
+  setTimeout(()=>{const i=$('#aName');if(i)i.focus({preventScroll:true})},50);
+}
+$('#ov').addEventListener('submit',async e=>{
+  e.preventDefault();if(e.target.id!=='authForm')return;
+  const name=$('#aName').value.trim(),pw=$('#aPass').value,stay=$('#aStay').checked;
+  const err=t=>{const el=$('#aErr');el.textContent=t;shakeEl(el);sfx.no()};
+  const a=readAcc(),k=ukey(name);
+  if(authMode==='up'){
+    if(!/^[\p{L}\p{N} _.-]{3,20}$/u.test(name))return err('Přezdívka musí mít 3 až 20 znaků: písmena, čísla, mezera nebo - _ .');
+    if(a.users[k])return err('Tahle přezdívka už je zabraná. Vyber jinou, nebo se přihlas.');
+    if(pw.length<4)return err('Heslo musí mít aspoň 4 znaky.');
+    if(pw!==$('#aPass2').value)return err('Hesla nejsou stejná. Napiš je znovu.');
+    const salt=Math.random().toString(36).slice(2,12);
+    a.users[k]={name,salt,pass:await hashPw(pw,salt),created:Date.now()};
+    let migrated=false;
+    if(Object.keys(a.users).length===1){try{const old=localStorage.getItem(KEY);if(old){localStorage.setItem(KEY+':'+k,old);localStorage.removeItem(KEY);migrated=true}}catch(_){}}
+    if(!writeAcc(a))return err('Účet se nepodařilo uložit. Tenhle prohlížeč nedovoluje ukládání.');
+    setSession(k,stay);enterAccount(k,migrated);sfx.fan();confetti(100);
+  }else{
+    const u=a.users[k];
+    if(!name||!pw)return err('Vyplň přezdívku i heslo.');
+    if(!u||u.pass!==await hashPw(pw,u.salt))return err('Špatná přezdívka nebo heslo.');
+    setSession(k,stay);enterAccount(k);sfx.bell();
+  }
+});
+function setSession(k,stay){const a=readAcc();if(stay)a.session=k;else delete a.session;writeAcc(a);try{stay?sessionStorage.removeItem('kc-session'):sessionStorage.setItem('kc-session',k)}catch(e){}}
+function resetRuntime(){K=null;$('#kitchen').hidden=true;$('#kitchen').innerHTML='';vip=null;$('#vipSpot').innerHTML='';if(gold){gold.el.remove();gold=null}frenzy=0;$('#frenzy').hidden=true;ovQ=[];$('#ov').hidden=true;$('#ov').innerHTML='';paused=false;last=performance.now()}
+function enterAccount(k,migrated){
+  curUser=k;SAVE_KEY=KEY+':'+k;S=loadSave();owned=new Set(S.upg);ensureQuests();
+  resetRuntime();renderScene();setTab('bake');setMusic();
+  const nm=readAcc().users[k].name;
+  if(migrated)toast('Tvoje dosavadní cukrárna je teď v novém účtu');
+  if(!S.started)showWelcome();
+  else{toast(`Ahoj, ${nm}! 👋`);const away=(Date.now()-S.last)/1000;if(away>30)offline(away);checkDaily()}
+  persist();
+}
+function logout(){
+  persist();const a=readAcc();delete a.session;writeAcc(a);try{sessionStorage.removeItem('kc-session')}catch(e){}
+  curUser=null;SAVE_KEY=null;S=fresh();owned=new Set();ensureQuests();resetRuntime();renderScene();setTab('bake');setMusic();
+  authMode='in';showAuth();
+}
+
+/* ---------- Boot ---------- */
+ensureQuests();renderScene();render();requestAnimationFrame(loop);
+bootAuth();
+</script>
+
+</html>
